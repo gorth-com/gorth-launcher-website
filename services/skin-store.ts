@@ -1,4 +1,4 @@
-import "server-only";
+import "@tanstack/react-start/server-only";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { getDatabase } from "@/database";
 import { skinTable } from "@/database/schema";

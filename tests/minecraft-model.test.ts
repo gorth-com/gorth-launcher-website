@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { generateKeyPairSync, verify } from "node:crypto";
-vi.mock("server-only", () => ({}));
+vi.mock("@tanstack/react-start/server-only", () => ({}));
 const config = vi.hoisted(() => ({ key: "" }));
 vi.mock("@/utils/environment", () => ({
   get minecraftSigningPrivateKeyBase64() {

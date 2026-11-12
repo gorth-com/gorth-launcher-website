@@ -1,7 +1,6 @@
-import "server-only";
-import type { Context } from "hono";
-import { z } from "@gorth/structure/cores/zod";
-import type { ApiEnv } from "@/utils/interface";
+import "@tanstack/react-start/server-only";
+import type { ServerRequest } from "@/types/http";
+import { z } from "@gorth-io/structure/cores/zod";
 import { readBody, readJson, RequestError } from "@/lib/http/request";
 import { skinIdSchema, skinInputSchema } from "@/schemas/skin";
 import { normalizeSkin } from "@/lib/skin/png";
@@ -13,18 +12,21 @@ import {
   getSkin as getSkinServices,
 } from "@/services/skin-store";
 
-export async function listSkins(context: Context<ApiEnv>) {
-  const items = await listSkinsServices(context.get("user").id);
-  return context.json({ items }, 200, { "Cache-Control": "no-store" });
+export async function listSkins(event: ServerRequest) {
+  const items = await listSkinsServices(event.context!.user!.id);
+  return Response.json(
+    { items },
+    { status: 200, headers: { "Cache-Control": "no-store" } },
+  );
 }
-export async function saveSkin(context: Context<ApiEnv>) {
-  const contentType = context.req.header("content-type") ?? "";
+export async function saveSkin(event: ServerRequest) {
+  const contentType = event.request.headers.get("content-type") ?? "";
   if (
     !contentType.startsWith("multipart/form-data;") ||
     contentType.length > 200
   )
     throw new RequestError(415, "Use a PNG upload form.");
-  const bytes = await readBody(context.req.raw, 300 * 1024);
+  const bytes = await readBody(event.request, 300 * 1024);
   let form: FormData;
   try {
     form = await new Response(new Uint8Array(bytes), {
@@ -41,40 +43,51 @@ export async function saveSkin(context: Context<ApiEnv>) {
   if (!(file instanceof File) || file.type !== "image/png" || !file.size)
     throw new RequestError(400, "Choose a PNG skin.");
   const png = normalizeSkin(Buffer.from(await file.arrayBuffer()), input.model);
-  const skin = await saveSkinServices(context.get("user").id, {
+  const skin = await saveSkinServices(event.context!.user!.id, {
     ...input,
     ...png,
   });
-  return context.json({ skin }, 201, { "Cache-Control": "no-store" });
+  return Response.json(
+    { skin },
+    { status: 201, headers: { "Cache-Control": "no-store" } },
+  );
 }
-export async function deleteSkin(context: Context<ApiEnv>) {
-  const id = skinIdSchema.parse(context.req.query("id"));
-  await deleteSkinServices(context.get("user").id, id);
-  return context.body(null, 204);
+export async function deleteSkin(event: ServerRequest) {
+  const id = skinIdSchema.parse(
+    new URL(event.request.url).searchParams.get("id"),
+  );
+  await deleteSkinServices(event.context!.user!.id, id);
+  return new Response(null, { status: 204 });
 }
-export async function getActiveSkin(context: Context<ApiEnv>) {
+export async function getActiveSkin(event: ServerRequest) {
   const skin =
-    (await listSkinsServices(context.get("user").id)).find(
+    (await listSkinsServices(event.context!.user!.id)).find(
       (item) => item.isActive,
     ) ?? null;
-  return context.json({ skin }, 200, { "Cache-Control": "no-store" });
+  return Response.json(
+    { skin },
+    { status: 200, headers: { "Cache-Control": "no-store" } },
+  );
 }
-export async function activateSkin(context: Context<ApiEnv>) {
+export async function activateSkin(event: ServerRequest) {
   const { id } = z
     .object({ id: skinIdSchema })
-    .parse(await readJson(context.req.raw, 1024));
-  await activateSkinServices(context.get("user").id, id);
-  return context.body(null, 204);
+    .parse(await readJson(event.request, 1024));
+  await activateSkinServices(event.context!.user!.id, id);
+  return new Response(null, { status: 204 });
 }
-export async function getSkin(context: Context<ApiEnv>) {
-  const id = skinIdSchema.parse(context.req.query("id"));
-  const skin = await getSkinServices(context.get("user").id, id);
+export async function getSkin(event: ServerRequest) {
+  const id = skinIdSchema.parse(
+    new URL(event.request.url).searchParams.get("id"),
+  );
+  const skin = await getSkinServices(event.context!.user!.id, id);
   const disposition =
-    context.req.query("preview") === "1" ? "inline" : "attachment";
-  return context.body(
-    new Uint8Array(Buffer.from(skin.pngBase64, "base64")),
-    200,
-    {
+    new URL(event.request.url).searchParams.get("preview") === "1"
+      ? "inline"
+      : "attachment";
+  return new Response(new Uint8Array(Buffer.from(skin.pngBase64, "base64")), {
+    status: 200,
+    headers: {
       "Content-Type": "image/png",
       "Cache-Control": "private, no-store",
       "Content-Disposition":
@@ -82,5 +95,5 @@ export async function getSkin(context: Context<ApiEnv>) {
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'",
     },
-  );
+  });
 }

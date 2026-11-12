@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
-vi.mock("server-only", () => ({}));
+vi.mock("@tanstack/react-start/server-only", () => ({}));
 const fixture = vi.hoisted(() => ({
   select: vi.fn(),
   insert: vi.fn(),

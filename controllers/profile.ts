@@ -1,6 +1,5 @@
-import "server-only";
-import type { Context } from "hono";
-import type { ApiEnv } from "@/utils/interface";
+import "@tanstack/react-start/server-only";
+import type { ServerRequest } from "@/types/http";
 import { readJson } from "@/lib/http/request";
 import {
   profileUpdateSchema,
@@ -14,35 +13,33 @@ import {
   requestFriend as requestFriendServices,
   changeFriend as changeFriendServices,
 } from "@/services/profile-store";
-export async function getProfile(context: Context<ApiEnv>) {
-  return context.json(await getProfileServices(context.get("user").id), 200);
+export async function getProfile(event: ServerRequest) {
+  return Response.json(await getProfileServices(event.context!.user!.id), {
+    status: 200,
+  });
 }
-export async function updateProfile(context: Context<ApiEnv>) {
-  const input = profileUpdateSchema.parse(
-    await readJson(context.req.raw, 2048),
-  );
-  return context.json(
-    await updateProfileServices(context.get("user").id, input),
-    200,
-  );
-}
-export async function listFriends(context: Context<ApiEnv>) {
-  return context.json(
-    { items: await listFriendsServices(context.get("user").id) },
-    200,
+export async function updateProfile(event: ServerRequest) {
+  const input = profileUpdateSchema.parse(await readJson(event.request, 2048));
+  return Response.json(
+    await updateProfileServices(event.context!.user!.id, input),
+    { status: 200 },
   );
 }
-export async function requestFriend(context: Context<ApiEnv>) {
-  const input = friendshipInputSchema.parse(
-    await readJson(context.req.raw, 512),
+export async function listFriends(event: ServerRequest) {
+  return Response.json(
+    { items: await listFriendsServices(event.context!.user!.id) },
+    { status: 200 },
   );
-  await requestFriendServices(context.get("user").id, input.name);
-  return context.body(null, 201);
 }
-export async function changeFriend(context: Context<ApiEnv>) {
+export async function requestFriend(event: ServerRequest) {
+  const input = friendshipInputSchema.parse(await readJson(event.request, 512));
+  await requestFriendServices(event.context!.user!.id, input.name);
+  return new Response(null, { status: 201 });
+}
+export async function changeFriend(event: ServerRequest) {
   const input = friendshipActionSchema.parse(
-    await readJson(context.req.raw, 512),
+    await readJson(event.request, 512),
   );
-  await changeFriendServices(context.get("user").id, input.id, input.action);
-  return context.body(null, 204);
+  await changeFriendServices(event.context!.user!.id, input.id, input.action);
+  return new Response(null, { status: 204 });
 }

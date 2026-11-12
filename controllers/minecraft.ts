@@ -1,6 +1,5 @@
-import "server-only";
-import type { Context } from "hono";
-import type { ApiEnv } from "@/utils/interface";
+import "@tanstack/react-start/server-only";
+import type { ServerRequest } from "@/types/http";
 import { readJson, RequestError } from "@/lib/http/request";
 import { getAuthConfig } from "@/lib/auth/config";
 import { minecraftPublicKey } from "@/lib/minecraft/keys";
@@ -25,9 +24,9 @@ import {
   lookupMinecraftProfiles as lookupMinecraftProfilesServices,
 } from "@/services/minecraft-store";
 
-export async function metadata(context: Context<ApiEnv>) {
+export async function metadata() {
   const config = getAuthConfig();
-  return context.json(
+  return Response.json(
     {
       meta: {
         serverName: "Gorth Minecraft",
@@ -38,91 +37,96 @@ export async function metadata(context: Context<ApiEnv>) {
       skinDomains: [new URL(config.origin).hostname],
       signaturePublickey: minecraftPublicKey(),
     },
-    200,
+    { status: 200 },
   );
 }
-export async function nativeProfile(context: Context<ApiEnv>) {
-  return context.json(
-    { profile: await getMinecraftProfileServices(context.get("user").id) },
-    200,
+export async function nativeProfile(event: ServerRequest) {
+  return Response.json(
+    { profile: await getMinecraftProfileServices(event.context!.user!.id) },
+    { status: 200 },
   );
 }
-export async function issueGameSession(context: Context<ApiEnv>) {
+export async function issueGameSession(event: ServerRequest) {
   const input = issueGameSessionSchema.parse(
-    await readJson(context.req.raw, 1024),
+    await readJson(event.request, 1024),
   );
-  return context.json(
+  return Response.json(
     await issueGameSessionServices(
-      context.get("user").id,
-      context.get("minecraftNativeSessionId"),
+      event.context!.user!.id,
+      event.context!.minecraftNativeSessionId!,
       input.clientToken,
     ),
-    200,
+    { status: 200 },
   );
 }
-export async function refreshGameSession(context: Context<ApiEnv>) {
-  const input = gameTokenInputSchema.parse(
-    await readJson(context.req.raw, 2048),
-  );
-  return context.json(
+export async function refreshGameSession(event: ServerRequest) {
+  const input = gameTokenInputSchema.parse(await readJson(event.request, 2048));
+  return Response.json(
     await refreshGameSessionServices(
       input.accessToken,
       input.clientToken,
       input.selectedProfile,
     ),
-    200,
+    { status: 200 },
   );
 }
-export async function validateGameSession(context: Context<ApiEnv>) {
-  const input = gameTokenInputSchema.parse(
-    await readJson(context.req.raw, 1024),
-  );
+export async function validateGameSession(event: ServerRequest) {
+  const input = gameTokenInputSchema.parse(await readJson(event.request, 1024));
   await getValidGameSessionServices(input.accessToken, input.clientToken);
-  return context.body(null, 204);
+  return new Response(null, { status: 204 });
 }
-export async function invalidateGameSession(context: Context<ApiEnv>) {
-  const input = gameTokenInputSchema.parse(
-    await readJson(context.req.raw, 1024),
-  );
+export async function invalidateGameSession(event: ServerRequest) {
+  const input = gameTokenInputSchema.parse(await readJson(event.request, 1024));
   await invalidateGameSessionServices(input.accessToken);
-  return context.body(null, 204);
+  return new Response(null, { status: 204 });
 }
-export async function joinMinecraft(context: Context<ApiEnv>) {
-  const input = gameJoinSchema.parse(await readJson(context.req.raw, 2048));
+export async function joinMinecraft(event: ServerRequest) {
+  const input = gameJoinSchema.parse(await readJson(event.request, 2048));
   await joinMinecraftServices(input);
-  return context.body(null, 204);
+  return new Response(null, { status: 204 });
 }
-export async function hasJoinedMinecraft(context: Context<ApiEnv>) {
-  const input = gameHasJoinedSchema.parse(context.req.query());
+export async function hasJoinedMinecraft(event: ServerRequest) {
+  const input = gameHasJoinedSchema.parse(
+    Object.fromEntries(new URL(event.request.url).searchParams),
+  );
   const profile = await hasJoinedMinecraftServices(
     input.username,
     input.serverId,
     input.ip,
   );
-  return profile ? context.json(profile, 200) : context.body(null, 204);
+  return profile
+    ? Response.json(profile, { status: 200 })
+    : new Response(null, { status: 204 });
 }
-export async function getMinecraftProfile(context: Context<ApiEnv>) {
-  const id = gameUuidSchema.parse(context.req.param("id"));
+export async function getMinecraftProfile(event: ServerRequest) {
+  const id = gameUuidSchema.parse(event.params?.id);
   const profile = await getSignedMinecraftProfileServices(
     id,
-    context.req.query("unsigned") !== "false",
+    new URL(event.request.url).searchParams.get("unsigned") !== "false",
   );
-  return profile ? context.json(profile, 200) : context.body(null, 204);
+  return profile
+    ? Response.json(profile, { status: 200 })
+    : new Response(null, { status: 204 });
 }
-export async function getMinecraftTexture(context: Context<ApiEnv>) {
-  const id = context.req.param("checksum");
+export async function getMinecraftTexture(event: ServerRequest) {
+  const id = event.params?.checksum;
   if (!id || !/^[a-f0-9]{64}$/.test(id))
     throw new RequestError(404, "Texture not found.");
   const bytes = await getMinecraftTextureServices(id);
   if (!bytes) throw new RequestError(404, "Texture not found.");
-  return context.body(new Uint8Array(bytes), 200, {
-    "Content-Type": "image/png",
-    "Cache-Control": "public, max-age=31536000, immutable",
-    "X-Content-Type-Options": "nosniff",
-    "Content-Security-Policy": "default-src 'none'",
+  return new Response(new Uint8Array(bytes), {
+    status: 200,
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'",
+    },
   });
 }
-export async function lookupMinecraftProfiles(context: Context<ApiEnv>) {
-  const names = gameNamesSchema.parse(await readJson(context.req.raw, 4096));
-  return context.json(await lookupMinecraftProfilesServices(names), 200);
+export async function lookupMinecraftProfiles(event: ServerRequest) {
+  const names = gameNamesSchema.parse(await readJson(event.request, 4096));
+  return Response.json(await lookupMinecraftProfilesServices(names), {
+    status: 200,
+  });
 }

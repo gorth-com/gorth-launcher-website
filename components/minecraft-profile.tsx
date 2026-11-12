@@ -1,17 +1,17 @@
 import { NavProfile } from "@/components/dashboard/nav-user";
-import { Link } from "@gorth/primitive/cores/tanstack/router";
+import { Link } from "@gorth-io/primitive/cores/tanstack/router";
 import {
   Card,
   CardHeader,
   CardContent,
   CardTitle,
   CardDescription,
-} from "@gorth/primitive/default/card";
-import { Button } from "@gorth/primitive/custom/button";
-import { Input } from "@gorth/primitive/default/input";
-import { Label } from "@gorth/primitive/default/label";
-import { Spinner } from "@gorth/primitive/pattern/spinner";
-import { toast } from "@gorth/primitive/custom/toast";
+} from "@gorth-io/primitive/default/card";
+import { Button } from "@gorth-io/primitive/custom/button";
+import { Input } from "@gorth-io/primitive/default/input";
+import { Label } from "@gorth-io/primitive/default/label";
+import { Spinner } from "@gorth-io/primitive/pattern/spinner";
+import { toast } from "@gorth-io/primitive/custom/toast";
 import { useAuthAccount } from "@/services/auth";
 import { useProfile, useProfileMutation, useFriends } from "@/services/profile";
 import { useSkins } from "@/services/skin";

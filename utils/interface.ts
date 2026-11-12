@@ -1,9 +1,3 @@
-export interface ApiEnv {
-  Variables: {
-    user: AuthUser;
-    minecraftNativeSessionId: string;
-  };
-}
 
 export interface AuthUser {
   id: string;

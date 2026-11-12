@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-vi.mock("server-only", () => ({}));
+vi.mock("@tanstack/react-start/server-only", () => ({}));
 const fixture = vi.hoisted(() => ({ user: vi.fn(), session: vi.fn() }));
 vi.mock("@/services/session", () => ({ getUser: fixture.user }));
 vi.mock("@/lib/auth/server", () => ({

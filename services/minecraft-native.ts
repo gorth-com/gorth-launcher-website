@@ -1,4 +1,4 @@
-import "server-only";
+import "@tanstack/react-start/server-only";
 import { electronScheme } from "@/lib/auth/contract";
 import { RequestError } from "@/lib/http/request";
 import { getAuth } from "@/lib/auth/server";

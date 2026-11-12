@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-vi.mock("server-only", () => ({}));
+vi.mock("@tanstack/react-start/server-only", () => ({}));
 const fixture = vi.hoisted(() => ({
   native: vi.fn(),
   issue: vi.fn(),
@@ -36,10 +36,10 @@ vi.mock("@/services/minecraft-store", () => ({
 // readJson does not need to initialize Better Auth; the real native boundary has its own tests.
 vi.mock("@/services/session", () => ({ getUser: vi.fn() }));
 import { RequestError } from "@/lib/http/request";
-import { createMinecraftRoutes } from "@/routes/minecraft";
+import { createTestApi as createMinecraftRoutes } from "./server-api";
 const router = createMinecraftRoutes();
 function post(path: string, body: unknown) {
-  return router.request("http://localhost" + path, {
+  return router.request("http://localhost/minecraft" + path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -99,7 +99,7 @@ it("returns standard join statuses without caching private responses", async () 
   ).toBe(204);
   fixture.hasJoined.mockResolvedValue(null);
   const response = await router.request(
-    "http://localhost/sessionserver/session/minecraft/hasJoined?username=Player&serverId=123",
+    "http://localhost/minecraft/sessionserver/session/minecraft/hasJoined?username=Player&serverId=123",
   );
   expect(response.status).toBe(204);
   expect(response.headers.get("cache-control")).toBe("no-store");
@@ -107,13 +107,13 @@ it("returns standard join statuses without caching private responses", async () 
 it("serves only bounded checksum PNG paths, not arbitrary URLs or files", async () => {
   fixture.texture.mockResolvedValue(Buffer.from([137, 80, 78, 71]));
   const response = await router.request(
-    "http://localhost/texture/" + "a".repeat(64),
+    "http://localhost/minecraft/texture/" + "a".repeat(64),
   );
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("image/png");
   expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   expect(
-    (await router.request("http://localhost/texture/not-a-checksum")).status,
+    (await router.request("http://localhost/minecraft/texture/not-a-checksum")).status,
   ).toBe(404);
   expect(fixture.texture).toHaveBeenCalledTimes(1);
 });

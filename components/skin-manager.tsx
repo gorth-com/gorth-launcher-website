@@ -1,25 +1,25 @@
 import { useEffect, useState } from "react";
 import { SkinViewer } from "@/components/skin-viewer";
-import { Palette } from "@gorth/primitive/cores/lucide";
-import { Spinner } from "@gorth/primitive/pattern/spinner";
+import { Palette } from "@gorth-io/primitive/cores/lucide";
+import { Spinner } from "@gorth-io/primitive/pattern/spinner";
 import {
   Empty,
   EmptyHeader,
   EmptyTitle,
   EmptyDescription,
   EmptyMedia,
-} from "@gorth/primitive/default/empty";
-import { Link } from "@gorth/primitive/cores/tanstack/router";
+} from "@gorth-io/primitive/default/empty";
+import { Link } from "@gorth-io/primitive/cores/tanstack/router";
 import { normalizeCallerError } from "@/utils/caller";
-import { Button } from "@gorth/primitive/custom/button";
-import { Input } from "@gorth/primitive/default/input";
-import { Label } from "@gorth/primitive/default/label";
+import { Button } from "@gorth-io/primitive/custom/button";
+import { Input } from "@gorth-io/primitive/default/input";
+import { Label } from "@gorth-io/primitive/default/label";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth/primitive/default/card";
+} from "@gorth-io/primitive/default/card";
 import {
   Select,
   SelectGroup,
@@ -27,7 +27,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth/primitive/custom/select";
+} from "@gorth-io/primitive/custom/select";
 import { useSkins, useSkinMutation } from "@/services/skin";
 export function SkinManager() {
   const query = useSkins();

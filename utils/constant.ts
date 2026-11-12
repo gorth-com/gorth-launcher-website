@@ -21,7 +21,7 @@ import {
   Layers,
   Package,
   Sparkles,
-} from "@gorth/primitive/cores/lucide";
+} from "@gorth-io/primitive/cores/lucide";
 
 export const launcherFaqQuestions = [
   [

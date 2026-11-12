@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@gorth/primitive/custom/button";
-import { RotateCcw, ZoomIn, ZoomOut } from "@gorth/primitive/cores/lucide";
-import { Spinner } from "@gorth/primitive/pattern/spinner";
+import { Button } from "@gorth-io/primitive/custom/button";
+import { RotateCcw, ZoomIn, ZoomOut } from "@gorth-io/primitive/cores/lucide";
+import { Spinner } from "@gorth-io/primitive/pattern/spinner";
 import { skinParts, skinFaces } from "@/utils/skin-model";
 
 export function SkinViewer({
