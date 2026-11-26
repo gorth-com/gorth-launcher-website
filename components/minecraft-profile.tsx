@@ -1,20 +1,20 @@
 import { NavProfile } from "@/components/dashboard/nav-user";
-import { Link } from "@gorth-io/primitive/cores/tanstack/router";
+import { Link } from "@gorth-com/primitive/cores/tanstack/router";
 import {
   Card,
   CardHeader,
   CardContent,
   CardTitle,
   CardDescription,
-} from "@gorth-io/primitive/default/card";
-import { Button } from "@gorth-io/primitive/custom/button";
-import { Input } from "@gorth-io/primitive/default/input";
-import { Label } from "@gorth-io/primitive/default/label";
-import { Spinner } from "@gorth-io/primitive/pattern/spinner";
-import { toast } from "@gorth-io/primitive/custom/toast";
-import { useAuthAccount } from "@/services/auth";
-import { useProfile, useProfileMutation, useFriends } from "@/services/profile";
-import { useSkins } from "@/services/skin";
+} from "@gorth-com/primitive/default/card";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Label } from "@gorth-com/primitive/default/label";
+import { Spinner } from "@gorth-com/primitive/pattern/spinner";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { useAuthAccount } from "@/queries/auth";
+import { useProfile, useProfileMutation, useFriends } from "@/queries/profile";
+import { useSkins } from "@/queries/skin";
 import { SkinViewer } from "@/components/skin-viewer";
 import { normalizeCallerError } from "@/utils/caller";
 
@@ -141,6 +141,45 @@ export function MinecraftProfile() {
           )}
         </CardContent>
       </Card>
+      {query.data && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Cloud profile details</CardTitle>
+            <CardDescription>
+              Profile and preferences stored for this account.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <dl className="flex flex-col gap-4">
+              {Object.entries({
+                "Profile ID": query.data.profile?.id ?? "Not created",
+                Revision: query.data.profile?.revision ?? "—",
+                "Updated at": query.data.profile?.updatedAt ?? "—",
+                "Public texture": query.data.profile?.texturePublic ?? false,
+                Language: query.data.preferences.language,
+                "Allow friend requests":
+                  query.data.preferences.allowFriendRequests,
+                "Friend notifications":
+                  query.data.preferences.friendNotifications,
+                "Public skin": query.data.preferences.publicSkin,
+                "Active skin ID": active?.id ?? "None",
+                "Active skin checksum": active?.checksum ?? "—",
+                "Active skin created at": active?.createdAt ?? "—",
+              }).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex flex-wrap justify-between gap-2"
+                >
+                  <dt>{label}</dt>
+                  <dd className="break-all text-muted-foreground">
+                    {String(value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -1,25 +1,25 @@
 import { useEffect, useState } from "react";
 import { SkinViewer } from "@/components/skin-viewer";
-import { Palette } from "@gorth-io/primitive/cores/lucide";
-import { Spinner } from "@gorth-io/primitive/pattern/spinner";
+import { Palette } from "@gorth-com/primitive/cores/lucide";
+import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 import {
   Empty,
   EmptyHeader,
   EmptyTitle,
   EmptyDescription,
   EmptyMedia,
-} from "@gorth-io/primitive/default/empty";
-import { Link } from "@gorth-io/primitive/cores/tanstack/router";
+} from "@gorth-com/primitive/default/empty";
+import { Link } from "@gorth-com/primitive/cores/tanstack/router";
 import { normalizeCallerError } from "@/utils/caller";
-import { Button } from "@gorth-io/primitive/custom/button";
-import { Input } from "@gorth-io/primitive/default/input";
-import { Label } from "@gorth-io/primitive/default/label";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Label } from "@gorth-com/primitive/default/label";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card";
+} from "@gorth-com/primitive/default/card";
 import {
   Select,
   SelectGroup,
@@ -27,8 +27,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select";
-import { useSkins, useSkinMutation } from "@/services/skin";
+} from "@gorth-com/primitive/custom/select";
+import { useSkins, useSkinMutation } from "@/queries/skin";
 export function SkinManager() {
   const query = useSkins();
   const mutation = useSkinMutation();
@@ -192,7 +192,7 @@ export function SkinManager() {
             <CardHeader>
               <CardTitle className="truncate">{skin.name}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-col gap-4">
               <img
                 src={"/skin/file?id=" + skin.id + "&preview=1"}
                 alt={skin.name + " texture"}
@@ -204,6 +204,20 @@ export function SkinManager() {
               <p className="text-sm text-muted-foreground">
                 {skin.model} {skin.isActive && "· Active"}
               </p>
+              <dl className="flex flex-col gap-2 text-sm">
+                <div>
+                  <dt>Skin ID</dt>
+                  <dd className="break-all">{skin.id}</dd>
+                </div>
+                <div>
+                  <dt>Created at</dt>
+                  <dd>{skin.createdAt}</dd>
+                </div>
+                <div>
+                  <dt>Checksum</dt>
+                  <dd className="break-all">{skin.checksum}</dd>
+                </div>
+              </dl>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"

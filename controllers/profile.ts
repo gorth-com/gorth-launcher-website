@@ -7,36 +7,36 @@ import {
   friendshipActionSchema,
 } from "@/schemas/profile";
 import {
-  getProfile as getProfileServices,
-  updateProfile as updateProfileServices,
-  listFriends as listFriendsServices,
-  requestFriend as requestFriendServices,
-  changeFriend as changeFriendServices,
-} from "@/services/profile-store";
-export async function getProfile(event: ServerRequest) {
+  rawGetProfile as getProfileServices,
+  rawUpdateProfile as updateProfileServices,
+  rawListFriends as listFriendsServices,
+  rawRequestFriend as requestFriendServices,
+  rawChangeFriend as changeFriendServices,
+} from "@/models/minecraft-profile";
+export async function actGetProfile(event: ServerRequest) {
   return Response.json(await getProfileServices(event.context!.user!.id), {
     status: 200,
   });
 }
-export async function updateProfile(event: ServerRequest) {
+export async function actUpdateProfile(event: ServerRequest) {
   const input = profileUpdateSchema.parse(await readJson(event.request, 2048));
   return Response.json(
     await updateProfileServices(event.context!.user!.id, input),
     { status: 200 },
   );
 }
-export async function listFriends(event: ServerRequest) {
+export async function actListFriends(event: ServerRequest) {
   return Response.json(
     { items: await listFriendsServices(event.context!.user!.id) },
     { status: 200 },
   );
 }
-export async function requestFriend(event: ServerRequest) {
+export async function actRequestFriend(event: ServerRequest) {
   const input = friendshipInputSchema.parse(await readJson(event.request, 512));
   await requestFriendServices(event.context!.user!.id, input.name);
   return new Response(null, { status: 201 });
 }
-export async function changeFriend(event: ServerRequest) {
+export async function actChangeFriend(event: ServerRequest) {
   const input = friendshipActionSchema.parse(
     await readJson(event.request, 512),
   );

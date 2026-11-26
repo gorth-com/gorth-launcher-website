@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './../routes/__root'
 import { Route as IndexRouteImport } from './../routes/index'
 import { Route as AccountRouteRouteImport } from './../routes/account/route'
 import { Route as RobotsDottxtRouteImport } from './../routes/robots[.]txt'
+import { Route as SettingsRouteRouteImport } from './../routes/settings/route'
 import { Route as SitemapDotxmlRouteImport } from './../routes/sitemap[.]xml'
 import { Route as AccountIndexRouteImport } from './../routes/account/index'
 import { Route as AuthIndexRouteImport } from './../routes/auth/index'
@@ -22,18 +23,19 @@ import { Route as MinecraftIndexRouteImport } from './../routes/minecraft/index'
 import { Route as MinecraftSplatRouteImport } from './../routes/minecraft/$'
 import { Route as ProfileIndexRouteImport } from './../routes/profile/index'
 import { Route as ProfileSplatRouteImport } from './../routes/profile/$'
+import { Route as SettingsIndexRouteImport } from './../routes/settings/index'
 import { Route as SkinIndexRouteImport } from './../routes/skin/index'
 import { Route as SkinSplatRouteImport } from './../routes/skin/$'
 import { Route as AccountDownloadIndexRouteImport } from './../routes/account/download/index'
 import { Route as AccountFaqIndexRouteImport } from './../routes/account/faq/index'
 import { Route as AccountFriendIndexRouteImport } from './../routes/account/friend/index'
 import { Route as AccountServerIndexRouteImport } from './../routes/account/server/index'
-import { Route as AccountSettingsIndexRouteImport } from './../routes/account/settings/index'
 import { Route as AccountSkinIndexRouteImport } from './../routes/account/skin/index'
 import { Route as AuthBackchannelLogoutIndexRouteImport } from './../routes/auth/backchannel-logout/index'
 import { Route as AuthDesktopIndexRouteImport } from './../routes/auth/desktop/index'
 import { Route as AuthErrorIndexRouteImport } from './../routes/auth/error/index'
 import { Route as AuthSignInIndexRouteImport } from './../routes/auth/sign-in/index'
+import { Route as AuthSignUpIndexRouteImport } from './../routes/auth/sign-up/index'
 import { Route as DownloadCatalogIndexRouteImport } from './../routes/download/catalog/index'
 import { Route as MinecraftMeIndexRouteImport } from './../routes/minecraft/me/index'
 import { Route as MinecraftSessionIndexRouteImport } from './../routes/minecraft/session/index'
@@ -65,6 +67,11 @@ const AccountRouteRoute = AccountRouteRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRouteRoute = SettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -117,6 +124,11 @@ const ProfileSplatRoute = ProfileSplatRouteImport.update({
   path: '/profile/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const SkinIndexRoute = SkinIndexRouteImport.update({
   id: '/skin/',
   path: '/skin/',
@@ -147,11 +159,6 @@ const AccountServerIndexRoute = AccountServerIndexRouteImport.update({
   path: '/server/',
   getParentRoute: () => AccountRouteRoute,
 } as any)
-const AccountSettingsIndexRoute = AccountSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
-  getParentRoute: () => AccountRouteRoute,
-} as any)
 const AccountSkinIndexRoute = AccountSkinIndexRouteImport.update({
   id: '/skin/',
   path: '/skin/',
@@ -176,6 +183,11 @@ const AuthErrorIndexRoute = AuthErrorIndexRouteImport.update({
 const AuthSignInIndexRoute = AuthSignInIndexRouteImport.update({
   id: '/auth/sign-in/',
   path: '/auth/sign-in/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignUpIndexRoute = AuthSignUpIndexRouteImport.update({
+  id: '/auth/sign-up/',
+  path: '/auth/sign-up/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadCatalogIndexRoute = DownloadCatalogIndexRouteImport.update({
@@ -278,6 +290,7 @@ const MinecraftSessionserverSessionMinecraftProfileIdIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRouteRouteWithChildren
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/$': typeof AuthSplatRoute
@@ -290,17 +303,18 @@ export interface FileRoutesByFullPath {
   '/health/': typeof HealthIndexRoute
   '/minecraft/': typeof MinecraftIndexRoute
   '/profile/': typeof ProfileIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/skin/': typeof SkinIndexRoute
   '/account/download/': typeof AccountDownloadIndexRoute
   '/account/faq/': typeof AccountFaqIndexRoute
   '/account/friend/': typeof AccountFriendIndexRoute
   '/account/server/': typeof AccountServerIndexRoute
-  '/account/settings/': typeof AccountSettingsIndexRoute
   '/account/skin/': typeof AccountSkinIndexRoute
   '/auth/backchannel-logout/': typeof AuthBackchannelLogoutIndexRoute
   '/auth/desktop/': typeof AuthDesktopIndexRoute
   '/auth/error/': typeof AuthErrorIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
+  '/auth/sign-up/': typeof AuthSignUpIndexRoute
   '/download/catalog/': typeof DownloadCatalogIndexRoute
   '/minecraft/me/': typeof MinecraftMeIndexRoute
   '/minecraft/session/': typeof MinecraftSessionIndexRoute
@@ -333,17 +347,18 @@ export interface FileRoutesByTo {
   '/health': typeof HealthIndexRoute
   '/minecraft': typeof MinecraftIndexRoute
   '/profile': typeof ProfileIndexRoute
+  '/settings': typeof SettingsIndexRoute
   '/skin': typeof SkinIndexRoute
   '/account/download': typeof AccountDownloadIndexRoute
   '/account/faq': typeof AccountFaqIndexRoute
   '/account/friend': typeof AccountFriendIndexRoute
   '/account/server': typeof AccountServerIndexRoute
-  '/account/settings': typeof AccountSettingsIndexRoute
   '/account/skin': typeof AccountSkinIndexRoute
   '/auth/backchannel-logout': typeof AuthBackchannelLogoutIndexRoute
   '/auth/desktop': typeof AuthDesktopIndexRoute
   '/auth/error': typeof AuthErrorIndexRoute
   '/auth/sign-in': typeof AuthSignInIndexRoute
+  '/auth/sign-up': typeof AuthSignUpIndexRoute
   '/download/catalog': typeof DownloadCatalogIndexRoute
   '/minecraft/me': typeof MinecraftMeIndexRoute
   '/minecraft/session': typeof MinecraftSessionIndexRoute
@@ -366,6 +381,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRouteRouteWithChildren
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/auth/$': typeof AuthSplatRoute
@@ -378,17 +394,18 @@ export interface FileRoutesById {
   '/health/': typeof HealthIndexRoute
   '/minecraft/': typeof MinecraftIndexRoute
   '/profile/': typeof ProfileIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/skin/': typeof SkinIndexRoute
   '/account/download/': typeof AccountDownloadIndexRoute
   '/account/faq/': typeof AccountFaqIndexRoute
   '/account/friend/': typeof AccountFriendIndexRoute
   '/account/server/': typeof AccountServerIndexRoute
-  '/account/settings/': typeof AccountSettingsIndexRoute
   '/account/skin/': typeof AccountSkinIndexRoute
   '/auth/backchannel-logout/': typeof AuthBackchannelLogoutIndexRoute
   '/auth/desktop/': typeof AuthDesktopIndexRoute
   '/auth/error/': typeof AuthErrorIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
+  '/auth/sign-up/': typeof AuthSignUpIndexRoute
   '/download/catalog/': typeof DownloadCatalogIndexRoute
   '/minecraft/me/': typeof MinecraftMeIndexRoute
   '/minecraft/session/': typeof MinecraftSessionIndexRoute
@@ -412,6 +429,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/settings'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/auth/$'
@@ -424,17 +442,18 @@ export interface FileRouteTypes {
     | '/health/'
     | '/minecraft/'
     | '/profile/'
+    | '/settings/'
     | '/skin/'
     | '/account/download/'
     | '/account/faq/'
     | '/account/friend/'
     | '/account/server/'
-    | '/account/settings/'
     | '/account/skin/'
     | '/auth/backchannel-logout/'
     | '/auth/desktop/'
     | '/auth/error/'
     | '/auth/sign-in/'
+    | '/auth/sign-up/'
     | '/download/catalog/'
     | '/minecraft/me/'
     | '/minecraft/session/'
@@ -467,17 +486,18 @@ export interface FileRouteTypes {
     | '/health'
     | '/minecraft'
     | '/profile'
+    | '/settings'
     | '/skin'
     | '/account/download'
     | '/account/faq'
     | '/account/friend'
     | '/account/server'
-    | '/account/settings'
     | '/account/skin'
     | '/auth/backchannel-logout'
     | '/auth/desktop'
     | '/auth/error'
     | '/auth/sign-in'
+    | '/auth/sign-up'
     | '/download/catalog'
     | '/minecraft/me'
     | '/minecraft/session'
@@ -499,6 +519,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/settings'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/auth/$'
@@ -511,17 +532,18 @@ export interface FileRouteTypes {
     | '/health/'
     | '/minecraft/'
     | '/profile/'
+    | '/settings/'
     | '/skin/'
     | '/account/download/'
     | '/account/faq/'
     | '/account/friend/'
     | '/account/server/'
-    | '/account/settings/'
     | '/account/skin/'
     | '/auth/backchannel-logout/'
     | '/auth/desktop/'
     | '/auth/error/'
     | '/auth/sign-in/'
+    | '/auth/sign-up/'
     | '/download/catalog/'
     | '/minecraft/me/'
     | '/minecraft/session/'
@@ -544,6 +566,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRouteRoute: typeof AccountRouteRouteWithChildren
+  SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthSplatRoute: typeof AuthSplatRoute
@@ -560,6 +583,7 @@ export interface RootRouteChildren {
   AuthDesktopIndexRoute: typeof AuthDesktopIndexRoute
   AuthErrorIndexRoute: typeof AuthErrorIndexRoute
   AuthSignInIndexRoute: typeof AuthSignInIndexRoute
+  AuthSignUpIndexRoute: typeof AuthSignUpIndexRoute
   DownloadCatalogIndexRoute: typeof DownloadCatalogIndexRoute
   MinecraftMeIndexRoute: typeof MinecraftMeIndexRoute
   MinecraftSessionIndexRoute: typeof MinecraftSessionIndexRoute
@@ -600,6 +624,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -672,6 +703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/skin/': {
       id: '/skin/'
       path: '/skin'
@@ -714,13 +752,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountServerIndexRouteImport
       parentRoute: typeof AccountRouteRoute
     }
-    '/account/settings/': {
-      id: '/account/settings/'
-      path: '/settings'
-      fullPath: '/account/settings/'
-      preLoaderRoute: typeof AccountSettingsIndexRouteImport
-      parentRoute: typeof AccountRouteRoute
-    }
     '/account/skin/': {
       id: '/account/skin/'
       path: '/skin'
@@ -754,6 +785,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/sign-in'
       fullPath: '/auth/sign-in/'
       preLoaderRoute: typeof AuthSignInIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/sign-up/': {
+      id: '/auth/sign-up/'
+      path: '/auth/sign-up'
+      fullPath: '/auth/sign-up/'
+      preLoaderRoute: typeof AuthSignUpIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/download/catalog/': {
@@ -884,7 +922,6 @@ interface AccountRouteRouteChildren {
   AccountFaqIndexRoute: typeof AccountFaqIndexRoute
   AccountFriendIndexRoute: typeof AccountFriendIndexRoute
   AccountServerIndexRoute: typeof AccountServerIndexRoute
-  AccountSettingsIndexRoute: typeof AccountSettingsIndexRoute
   AccountSkinIndexRoute: typeof AccountSkinIndexRoute
 }
 
@@ -894,7 +931,6 @@ const AccountRouteRouteChildren: AccountRouteRouteChildren = {
   AccountFaqIndexRoute: AccountFaqIndexRoute,
   AccountFriendIndexRoute: AccountFriendIndexRoute,
   AccountServerIndexRoute: AccountServerIndexRoute,
-  AccountSettingsIndexRoute: AccountSettingsIndexRoute,
   AccountSkinIndexRoute: AccountSkinIndexRoute,
 }
 
@@ -902,9 +938,22 @@ const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
   AccountRouteRouteChildren,
 )
 
+interface SettingsRouteRouteChildren {
+  SettingsIndexRoute: typeof SettingsIndexRoute
+}
+
+const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsIndexRoute: SettingsIndexRoute,
+}
+
+const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
+  SettingsRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRouteRoute: AccountRouteRouteWithChildren,
+  SettingsRouteRoute: SettingsRouteRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthSplatRoute: AuthSplatRoute,
@@ -921,6 +970,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthDesktopIndexRoute: AuthDesktopIndexRoute,
   AuthErrorIndexRoute: AuthErrorIndexRoute,
   AuthSignInIndexRoute: AuthSignInIndexRoute,
+  AuthSignUpIndexRoute: AuthSignUpIndexRoute,
   DownloadCatalogIndexRoute: DownloadCatalogIndexRoute,
   MinecraftMeIndexRoute: MinecraftMeIndexRoute,
   MinecraftSessionIndexRoute: MinecraftSessionIndexRoute,

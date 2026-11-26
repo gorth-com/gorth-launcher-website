@@ -1,4 +1,4 @@
-import { useQueryClient } from "@gorth-io/primitive/cores/tanstack/query";
+import { useQueryClient } from "@gorth-com/primitive/cores/tanstack/query";
 import { useCallerQuery, useCallerMutation } from "@/utils/caller";
 import type { SkinSummary } from "@/schemas/skin";
 const key = ["account", "skin"] as const;

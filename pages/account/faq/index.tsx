@@ -4,7 +4,7 @@ import {
   CardHeader,
   CardTitle,
   CardContent,
-} from "@gorth-io/primitive/default/card";
+} from "@gorth-com/primitive/default/card";
 export default function FaqPage() {
   return (
     <>

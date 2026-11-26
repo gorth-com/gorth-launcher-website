@@ -1,21 +1,21 @@
 import { useState } from "react";
-import { Link } from "@gorth-io/primitive/cores/tanstack/router";
+import { Link } from "@gorth-com/primitive/cores/tanstack/router";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "@gorth-io/primitive/custom/tabs";
+} from "@gorth-com/primitive/custom/tabs";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@gorth-io/primitive/default/card";
-import { Button } from "@gorth-io/primitive/custom/button";
-import { Label } from "@gorth-io/primitive/default/label";
-import { Switch } from "@gorth-io/primitive/default/switch";
+} from "@gorth-com/primitive/default/card";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Label } from "@gorth-com/primitive/default/label";
+import { Switch } from "@gorth-com/primitive/default/switch";
 import {
   Select,
   SelectTrigger,
@@ -23,10 +23,10 @@ import {
   SelectContent,
   SelectItem,
   SelectValue,
-} from "@gorth-io/primitive/custom/select";
-import { Spinner } from "@gorth-io/primitive/pattern/spinner";
-import { toast } from "@gorth-io/primitive/custom/toast";
-import { useProfile, useProfileMutation } from "@/services/profile";
+} from "@gorth-com/primitive/custom/select";
+import { Spinner } from "@gorth-com/primitive/pattern/spinner";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { useProfile, useProfileMutation } from "@/queries/profile";
 import { authUrl } from "@/utils/client-environment";
 import { normalizeCallerError } from "@/utils/caller";
 import type { ProfilePreferences } from "@/schemas/profile";

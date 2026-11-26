@@ -12,16 +12,19 @@ import {
   MessageCircle,
   Play,
   Home,
+  LayoutDashboard,
   Download,
   UserRound,
   LogIn,
+  KeySquare,
+  Bolt,
   Palette,
   Gamepad2,
   Box,
   Layers,
   Package,
   Sparkles,
-} from "@gorth-io/primitive/cores/lucide";
+} from "@gorth-com/primitive/cores/lucide";
 
 export const launcherFaqQuestions = [
   [
@@ -64,18 +67,37 @@ export const dashboardNavigation = [
   { title: "Download", url: "/account/download", icon: Download },
   { title: "For servers", url: "/account/server", icon: Server },
   { title: "FAQ", url: "/account/faq", icon: CircleHelp },
-  { title: "Settings", url: "/account/settings", icon: Settings },
 ];
+export const settingsNavigation = [
+  { title: "General", url: "/settings", icon: Settings },
+];
+export const dashboardSecondaryNavigation = [
+  { title: "Home", url: "/", icon: Home },
+  { title: "Dashboard", url: "/account", icon: LayoutDashboard },
+  { title: "Settings", url: "/settings", icon: Settings },
+  { title: "Download", url: "/download", icon: Download },
+];
+
 export const accountNavigation = [
   { title: "Overview", url: "/account" },
   { title: "Your skins", url: "/account/skin" },
 ];
+export const navDropdown = [
+  {
+    title: "Dashboard",
+    url: "/account",
+    icon: LayoutDashboard,
+    isActive: false,
+  },
+  { title: "Settings", url: "/settings", icon: Bolt, isActive: false },
+];
+export const navSignal = [
+  { title: "Sign In", url: "/auth/sign-in", icon: LogIn },
+  { title: "Sign Up", url: "/auth/sign-up", icon: KeySquare },
+];
 export const headerNavigation = {
-  main: [
-    { title: "Account", url: "/account", icon: UserRound },
-    { title: "Your skins", url: "/account/skin", icon: Palette },
-  ],
-  secondary: [{ title: "Sign in", url: "/auth/sign-in", icon: LogIn }],
+  main: navDropdown,
+  secondary: navSignal,
   navigation: [
     { title: "Home", url: "/", icon: Home },
     { title: "Features", url: "/#features", icon: Gamepad2 },

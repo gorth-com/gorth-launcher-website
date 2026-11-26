@@ -1,25 +1,25 @@
 import "@tanstack/react-start/server-only";
 import type { ServerRequest } from "@/types/http";
-import { z } from "@gorth-io/structure/cores/zod";
+import { z } from "@gorth-com/structure/cores/zod";
 import { readBody, readJson, RequestError } from "@/lib/http/request";
 import { skinIdSchema, skinInputSchema } from "@/schemas/skin";
 import { normalizeSkin } from "@/lib/skin/png";
 import {
-  listSkins as listSkinsServices,
-  saveSkin as saveSkinServices,
-  deleteSkin as deleteSkinServices,
-  activateSkin as activateSkinServices,
-  getSkin as getSkinServices,
-} from "@/services/skin-store";
+  rawListSkins as listSkinsServices,
+  rawSaveSkin as saveSkinServices,
+  rawDeleteSkin as deleteSkinServices,
+  rawActivateSkin as activateSkinServices,
+  rawGetSkin as getSkinServices,
+} from "@/models/skin";
 
-export async function listSkins(event: ServerRequest) {
+export async function actListSkins(event: ServerRequest) {
   const items = await listSkinsServices(event.context!.user!.id);
   return Response.json(
     { items },
     { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }
-export async function saveSkin(event: ServerRequest) {
+export async function actSaveSkin(event: ServerRequest) {
   const contentType = event.request.headers.get("content-type") ?? "";
   if (
     !contentType.startsWith("multipart/form-data;") ||
@@ -52,14 +52,14 @@ export async function saveSkin(event: ServerRequest) {
     { status: 201, headers: { "Cache-Control": "no-store" } },
   );
 }
-export async function deleteSkin(event: ServerRequest) {
+export async function actDeleteSkin(event: ServerRequest) {
   const id = skinIdSchema.parse(
     new URL(event.request.url).searchParams.get("id"),
   );
   await deleteSkinServices(event.context!.user!.id, id);
   return new Response(null, { status: 204 });
 }
-export async function getActiveSkin(event: ServerRequest) {
+export async function actGetActiveSkin(event: ServerRequest) {
   const skin =
     (await listSkinsServices(event.context!.user!.id)).find(
       (item) => item.isActive,
@@ -69,14 +69,14 @@ export async function getActiveSkin(event: ServerRequest) {
     { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }
-export async function activateSkin(event: ServerRequest) {
+export async function actActivateSkin(event: ServerRequest) {
   const { id } = z
     .object({ id: skinIdSchema })
     .parse(await readJson(event.request, 1024));
   await activateSkinServices(event.context!.user!.id, id);
   return new Response(null, { status: 204 });
 }
-export async function getSkin(event: ServerRequest) {
+export async function actGetSkin(event: ServerRequest) {
   const id = skinIdSchema.parse(
     new URL(event.request.url).searchParams.get("id"),
   );

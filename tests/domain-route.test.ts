@@ -5,8 +5,8 @@ const fixture = vi.hoisted(() => ({
   write: vi.fn(),
   remove: vi.fn(),
 }));
-vi.mock("@/lib/auth/server", () => ({ getAuth: vi.fn() }));
-vi.mock("@/services/session", () => ({ getUser: fixture.user }));
+vi.mock("@/lib/auth/server", () => ({ authServer: {} }));
+vi.mock("@/models/user", () => ({ rawGetUser: fixture.user }));
 vi.mock("@/lib/auth/config", () => ({
   getAuthConfig: () => ({ origin: "https://app.test" }),
   assertSameOrigin: (request: Request) => {
@@ -14,12 +14,12 @@ vi.mock("@/lib/auth/config", () => ({
       throw new Error("Wrong origin");
   },
 }));
-vi.mock("@/services/profile-store", () => ({
-  getProfile: fixture.list,
-  updateProfile: fixture.write,
-  listFriends: fixture.list,
-  requestFriend: fixture.write,
-  changeFriend: fixture.write,
+vi.mock("@/models/minecraft-profile", () => ({
+  rawGetProfile: fixture.list,
+  rawUpdateProfile: fixture.write,
+  rawListFriends: fixture.list,
+  rawRequestFriend: fixture.write,
+  rawChangeFriend: fixture.write,
 }));
 import { createTestApi as createApi } from "./server-api";
 const api = createApi();

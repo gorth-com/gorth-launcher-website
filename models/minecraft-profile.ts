@@ -14,7 +14,7 @@ import {
 import { RequestError } from "@/lib/http/request";
 import { minecraftSigningPrivateKeyBase64 } from "@/utils/environment";
 
-export async function getProfile(userId: string) {
+export async function rawGetProfile(userId: string) {
   const [user] = await getDatabase()
     .select({ metadata: userTable.metadata })
     .from(userTable)
@@ -38,7 +38,7 @@ export async function getProfile(userId: string) {
     signingReady: Boolean(minecraftSigningPrivateKeyBase64),
   };
 }
-export async function updateProfile(userId: string, input: ProfileUpdate) {
+export async function rawUpdateProfile(userId: string, input: ProfileUpdate) {
   await getDatabase().transaction(async (database) => {
     await database.execute(
       sql`select pg_advisory_xact_lock(hashtext(${userId}))`,
@@ -109,9 +109,9 @@ export async function updateProfile(userId: string, input: ProfileUpdate) {
       throw error;
     }
   });
-  return getProfile(userId);
+  return rawGetProfile(userId);
 }
-export async function listFriends(userId: string) {
+export async function rawListFriends(userId: string) {
   return getDatabase()
     .select({
       id: friendshipTable.id,
@@ -142,7 +142,7 @@ export async function listFriends(userId: string) {
     .orderBy(desc(friendshipTable.createdAt), desc(friendshipTable.id))
     .limit(200);
 }
-export async function requestFriend(userId: string, name: string) {
+export async function rawRequestFriend(userId: string, name: string) {
   const [target] = await getDatabase()
     .select({ id: userTable.id })
     .from(minecraftProfileTable)
@@ -209,7 +209,7 @@ export async function requestFriend(userId: string, name: string) {
       throw new RequestError(409, "A request or friendship already exists.");
   });
 }
-export async function changeFriend(
+export async function rawChangeFriend(
   userId: string,
   id: string,
   action: "accept" | "remove",

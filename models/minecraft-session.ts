@@ -13,11 +13,11 @@ import {
 import { getAuthConfig } from "@/lib/auth/config";
 import { RequestError } from "@/lib/http/request";
 import { hashGameToken, minecraftKey, signTexture } from "@/lib/minecraft/keys";
-import { isSsoSessionRevoked } from "@/services/sso";
+import { rawIsSsoSessionRevoked } from "@/models/revocation";
 import type { GameSessionResponse } from "@/schemas/minecraft";
 
 const tokenLifetime = 8 * 60 * 60_000;
-export async function getMinecraftProfile(userId: string) {
+export async function rawGetMinecraftProfile(userId: string) {
   const [row] = await getDatabase()
     .select({ id: profile.id, name: profile.name })
     .from(profile)
@@ -25,7 +25,7 @@ export async function getMinecraftProfile(userId: string) {
     .limit(1);
   return row ? { id: row.id.replaceAll("-", ""), name: row.name } : null;
 }
-export async function issueGameSession(
+export async function rawIssueGameSession(
   userId: string,
   nativeSessionId: string,
   clientToken: string,
@@ -97,7 +97,7 @@ export async function issueGameSession(
     };
   });
 }
-export async function getValidGameSession(
+export async function rawGetValidGameSession(
   accessToken: string,
   clientToken?: string,
 ) {
@@ -139,17 +139,17 @@ export async function getValidGameSession(
     row.profileRevision !== row.revision ||
     (clientToken !== undefined && clientToken !== row.clientToken) ||
     !row.sid ||
-    (await isSsoSessionRevoked(row.externalUserId, row.sid))
+    (await rawIsSsoSessionRevoked(row.externalUserId, row.sid))
   )
     throw new RequestError(403, "Invalid token.");
   return row;
 }
-export async function refreshGameSession(
+export async function rawRefreshGameSession(
   accessToken: string,
   clientToken?: string,
   selectedProfile?: { id: string; name: string },
 ) {
-  const row = await getValidGameSession(accessToken, clientToken);
+  const row = await rawGetValidGameSession(accessToken, clientToken);
   if (
     selectedProfile &&
     selectedProfile.id.toLowerCase() !== row.profileId.replaceAll("-", "")
@@ -190,17 +190,17 @@ export async function refreshGameSession(
   });
   return result;
 }
-export async function invalidateGameSession(accessToken: string) {
+export async function rawInvalidateGameSession(accessToken: string) {
   await getDatabase()
     .delete(gameSession)
     .where(eq(gameSession.tokenHash, hashGameToken(accessToken)));
 }
-export async function joinMinecraft(input: {
+export async function rawJoinMinecraft(input: {
   accessToken: string;
   selectedProfile: string;
   serverId: string;
 }) {
-  const row = await getValidGameSession(input.accessToken);
+  const row = await rawGetValidGameSession(input.accessToken);
   if (input.selectedProfile.toLowerCase() !== row.profileId.replaceAll("-", ""))
     throw new RequestError(403, "Invalid token.");
   await getDatabase().transaction(async (database) => {
@@ -252,7 +252,7 @@ export async function joinMinecraft(input: {
       });
   });
 }
-export async function getSignedMinecraftProfile(id: string, unsigned = false) {
+export async function rawGetSignedMinecraftProfile(id: string, unsigned = false) {
   const [row] = await getDatabase()
     .select({
       id: profile.id,
@@ -311,7 +311,7 @@ export async function getSignedMinecraftProfile(id: string, unsigned = false) {
     ],
   };
 }
-export async function hasJoinedMinecraft(
+export async function rawHasJoinedMinecraft(
   username: string,
   serverId: string,
   ip?: string,
@@ -364,7 +364,7 @@ export async function hasJoinedMinecraft(
     !live ||
     !live.sid ||
     live.revision !== live.current ||
-    (await isSsoSessionRevoked(live.subject, live.sid))
+    (await rawIsSsoSessionRevoked(live.subject, live.sid))
   )
     return null;
   const [consumed] = await getDatabase()
@@ -379,10 +379,10 @@ export async function hasJoinedMinecraft(
     )
     .returning({ id: gameJoin.profileId });
   return consumed
-    ? getSignedMinecraftProfile(consumed.id.replaceAll("-", ""))
+    ? rawGetSignedMinecraftProfile(consumed.id.replaceAll("-", ""))
     : null;
 }
-export async function getMinecraftTexture(checksum: string) {
+export async function rawGetMinecraftTexture(checksum: string) {
   const [skin] = await getDatabase()
     .select({ png: skinTable.pngBase64 })
     .from(skinTable)
@@ -401,7 +401,7 @@ export async function getMinecraftTexture(checksum: string) {
     .limit(1);
   return skin ? Buffer.from(skin.png, "base64") : null;
 }
-export async function lookupMinecraftProfiles(names: string[]) {
+export async function rawLookupMinecraftProfiles(names: string[]) {
   const rows = await getDatabase()
     .select({ id: profile.id, name: profile.name })
     .from(profile)

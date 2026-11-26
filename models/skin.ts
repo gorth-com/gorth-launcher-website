@@ -4,7 +4,7 @@ import { getDatabase } from "@/database";
 import { skinTable } from "@/database/schema";
 import { skinSelection } from "@/schemas/skin";
 import { RequestError } from "@/lib/http/request";
-export async function listSkins(userId: string) {
+export async function rawListSkins(userId: string) {
   return getDatabase()
     .select(skinSelection)
     .from(skinTable)
@@ -12,7 +12,7 @@ export async function listSkins(userId: string) {
     .orderBy(desc(skinTable.createdAt), desc(skinTable.id))
     .limit(100);
 }
-export async function saveSkin(
+export async function rawSaveSkin(
   userId: string,
   input: {
     name: string;
@@ -41,7 +41,7 @@ export async function saveSkin(
     return skin;
   });
 }
-export async function getSkin(userId: string, id: string) {
+export async function rawGetSkin(userId: string, id: string) {
   const [skin] = await getDatabase()
     .select({ ...skinSelection, pngBase64: skinTable.pngBase64 })
     .from(skinTable)
@@ -50,7 +50,7 @@ export async function getSkin(userId: string, id: string) {
   if (!skin) throw new RequestError(404, "Skin not found.");
   return skin;
 }
-export async function activateSkin(userId: string, id: string) {
+export async function rawActivateSkin(userId: string, id: string) {
   await getDatabase().transaction(async (database) => {
     await database.execute(
       sql`select pg_advisory_xact_lock(hashtext(${userId}))`,
@@ -71,7 +71,7 @@ export async function activateSkin(userId: string, id: string) {
       .where(and(eq(skinTable.id, id), eq(skinTable.userId, userId)));
   });
 }
-export async function deleteSkin(userId: string, id: string) {
+export async function rawDeleteSkin(userId: string, id: string) {
   await getDatabase().transaction(async (database) => {
     await database.execute(
       sql`select pg_advisory_xact_lock(hashtext(${userId}))`,

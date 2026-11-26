@@ -1,12 +1,12 @@
 import "@tanstack/react-start/server-only";
 import { electronScheme } from "@/lib/auth/contract";
 import { RequestError } from "@/lib/http/request";
-import { getAuth } from "@/lib/auth/server";
-import { getUser } from "@/services/session";
+import { authServer } from "@/lib/auth/server";
+import { rawGetUser } from "@/models/user";
 
 // An origin is a CSRF boundary, not authentication. Native cookies still have to
 // pass Better Auth and the app's fresh identity/revocation checks.
-export async function getNativeMinecraftIdentity(request: Request) {
+export async function rawGetNativeMinecraftIdentity(request: Request) {
   if (
     request.headers.get("origin") !== electronScheme + ":/" ||
     request.headers.has("sec-fetch-site")
@@ -15,9 +15,9 @@ export async function getNativeMinecraftIdentity(request: Request) {
       403,
       "This endpoint is restricted to the native Gorth Launcher.",
     );
-  const user = await getUser(true, request.headers);
+  const user = await rawGetUser(true, request.headers);
   if (!user) throw new RequestError(401, "Sign in with Gorth Launcher first.");
-  const current = await getAuth().api.getSession({
+  const current = await authServer.api.getSession({
     headers: request.headers,
     query: { disableCookieCache: true },
   });

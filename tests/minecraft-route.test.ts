@@ -19,22 +19,22 @@ vi.mock("@/lib/minecraft/keys", () => ({
   minecraftPublicKey: () => "fixture-public-key",
 }));
 vi.mock("@/services/minecraft-native", () => ({
-  getNativeMinecraftIdentity: fixture.native,
+  rawGetNativeMinecraftIdentity: fixture.native,
 }));
-vi.mock("@/services/minecraft-store", () => ({
-  getMinecraftProfile: fixture.profile,
-  issueGameSession: fixture.issue,
-  refreshGameSession: fixture.refresh,
-  getValidGameSession: fixture.valid,
-  invalidateGameSession: fixture.invalidate,
-  joinMinecraft: fixture.join,
-  hasJoinedMinecraft: fixture.hasJoined,
-  getSignedMinecraftProfile: fixture.profile,
-  getMinecraftTexture: fixture.texture,
-  lookupMinecraftProfiles: fixture.lookup,
+vi.mock("@/models/minecraft-session", () => ({
+  rawGetMinecraftProfile: fixture.profile,
+  rawIssueGameSession: fixture.issue,
+  rawRefreshGameSession: fixture.refresh,
+  rawGetValidGameSession: fixture.valid,
+  rawInvalidateGameSession: fixture.invalidate,
+  rawJoinMinecraft: fixture.join,
+  rawHasJoinedMinecraft: fixture.hasJoined,
+  rawGetSignedMinecraftProfile: fixture.profile,
+  rawGetMinecraftTexture: fixture.texture,
+  rawLookupMinecraftProfiles: fixture.lookup,
 }));
 // readJson does not need to initialize Better Auth; the real native boundary has its own tests.
-vi.mock("@/services/session", () => ({ getUser: vi.fn() }));
+vi.mock("@/models/user", () => ({ rawGetUser: vi.fn() }));
 import { RequestError } from "@/lib/http/request";
 import { createTestApi as createMinecraftRoutes } from "./server-api";
 const router = createMinecraftRoutes();

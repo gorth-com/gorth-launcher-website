@@ -1,4 +1,4 @@
-import { z } from "@gorth-io/structure/cores/zod";
+import { z } from "@gorth-com/structure/cores/zod";
 import { skinTable } from "@/database/schema";
 export const skinInputSchema = z.object({
   name: z.string().trim().min(1).max(80),

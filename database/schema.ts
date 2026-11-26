@@ -5,8 +5,6 @@ export {
   sessionTable,
   accountTable,
   rateLimitTable,
-  legacySessionTable,
-  legacyVerificationTable,
   verificationTable,
   revocationTable,
   proofTable,

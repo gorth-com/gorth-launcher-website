@@ -1,12 +1,12 @@
 import { useState, useMemo, useCallback } from "react";
 import { DataTable } from "@/components/custom/data-table";
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { NavIdentity } from "@/components/dashboard/nav-user";
-import { Input } from "@gorth-io/primitive/default/input";
-import { Button } from "@gorth-io/primitive/custom/button";
-import { Spinner } from "@gorth-io/primitive/pattern/spinner";
-import { toast } from "@gorth-io/primitive/custom/toast";
-import { useFriends, useFriendMutation } from "@/services/profile";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Spinner } from "@gorth-com/primitive/pattern/spinner";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { useFriends, useFriendMutation } from "@/queries/profile";
 import { normalizeCallerError } from "@/utils/caller";
 import type { FriendRow } from "@/schemas/profile";
 
@@ -51,6 +51,11 @@ export function FriendTable() {
             }
           />
         ),
+      },
+      {
+        id: "createdAt",
+        accessorKey: "createdAt",
+        header: "Created at",
       },
       {
         id: "action",

@@ -59,8 +59,8 @@ export const userTable = pgTable(
   ],
 );
 
-// Native Better Auth schemas; legacy auth rows are archived, never converted
-// into valid sessions or deleted during this migration.
+// Native Better Auth schemas. Retired archives were removed separately;
+// legacy credentials were never converted into valid native sessions.
 export const sessionTable = pgTable(
   "session",
   {
@@ -146,38 +146,6 @@ export const rateLimitTable = pgTable("rate_limit", {
   count: bigint("count", { mode: "number" }).notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
-
-export const legacySessionTable = pgTable(
-  "legacy_session",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    tokenHash: text("token_hash").notNull(),
-    credentials: text("credentials"),
-    ssoSessionId: text("sso_session_id"),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => userTable.id, { onDelete: "cascade" }),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (table) => [
-    uniqueIndex("session_token_hash_unique").on(table.tokenHash),
-    index("session_user_index").on(table.userId),
-    index("session_sso_session_index").on(table.ssoSessionId),
-    index("session_expires_idx").on(table.expiresAt),
-  ],
-);
-
-export const legacyVerificationTable = pgTable(
-  "legacy_verification",
-  {
-    stateHash: text("state_hash").primaryKey(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  },
-  (table) => [index("verification_expires_idx").on(table.expiresAt)],
-);
 
 // Signed logout receipts; sid may be absent for a subject-wide logout.
 export const revocationTable = pgTable(

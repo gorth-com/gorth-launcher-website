@@ -19,7 +19,7 @@ vi.mock("@/database", () => ({
       operation(fixture),
   }),
 }));
-import { updateProfile, changeFriend } from "@/services/profile-store";
+import { rawUpdateProfile, rawChangeFriend } from "@/models/minecraft-profile";
 function query(rows: unknown[]) {
   return Object.assign(Promise.resolve(rows), {
     from: vi.fn().mockReturnThis(),
@@ -41,7 +41,7 @@ it("renames the same stable profile, increments revision and revokes its game se
       query([{ id: "stable-uuid", name: "Before", revision: 7 }]),
     )
     .mockReturnValueOnce(query([]));
-  await updateProfile("owner", { action: "name", name: "After" });
+  await rawUpdateProfile("owner", { action: "name", name: "After" });
   expect(fixture.set).toHaveBeenCalledWith(
     expect.objectContaining({ name: "After", revision: 8 }),
   );
@@ -54,14 +54,14 @@ it("rejects conflicting names before changing any game session", async () => {
     .mockReturnValueOnce(query([{ id: "mine", name: "Before", revision: 0 }]))
     .mockReturnValueOnce(query([{ id: "theirs" }]));
   await expect(
-    updateProfile("owner", { action: "name", name: "Taken" }),
+    rawUpdateProfile("owner", { action: "name", name: "Taken" }),
   ).rejects.toMatchObject({ status: 409 });
   expect(fixture.update).not.toHaveBeenCalled();
   expect(fixture.delete).not.toHaveBeenCalled();
 });
 it("only changes publication through an explicit saved preference", async () => {
   fixture.select.mockReturnValueOnce(query([{ id: "profile" }]));
-  await updateProfile("owner", {
+  await rawUpdateProfile("owner", {
     action: "preferences",
     preferences: {
       language: "en",
@@ -73,7 +73,7 @@ it("only changes publication through an explicit saved preference", async () => 
   expect(fixture.set).toHaveBeenCalledWith({ texturePublic: true });
   fixture.select.mockReturnValueOnce(query([]));
   await expect(
-    updateProfile("other", {
+    rawUpdateProfile("other", {
       action: "preferences",
       preferences: {
         language: "en",
@@ -87,7 +87,7 @@ it("only changes publication through an explicit saved preference", async () => 
 it("restricts acceptance to the recipient and removal to participants", async () => {
   const acceptance = query([{ id: "friendship" }]);
   fixture.set.mockReturnValueOnce(acceptance);
-  await changeFriend("recipient", "friendship", "accept");
+  await rawChangeFriend("recipient", "friendship", "accept");
   const compiled = new PgDialect().sqlToQuery(
     acceptance.where.mock.calls[0][0],
   );
@@ -97,7 +97,7 @@ it("restricts acceptance to the recipient and removal to participants", async ()
   const removal = query([]);
   fixture.delete.mockReturnValueOnce(removal);
   await expect(
-    changeFriend("outsider", "friendship", "remove"),
+    rawChangeFriend("outsider", "friendship", "remove"),
   ).rejects.toMatchObject({ status: 404 });
   const filter = new PgDialect().sqlToQuery(removal.where.mock.calls[0][0]);
   expect(filter.sql).toContain('"friendship"."requester_id"');

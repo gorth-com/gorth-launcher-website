@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireNativeMinecraft } from "@/middlewares/minecraft";
-import { issueGameSession } from "@/controllers/minecraft";
+import { actIssueGameSession } from "@/controllers/minecraft";
 
 export const Route = createFileRoute("/minecraft/session/")({
   server: {
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/minecraft/session/")({
       createHandlers({
         POST: {
           middleware: [requireNativeMinecraft()],
-          handler: issueGameSession,
+          handler: actIssueGameSession,
         },
       }),
   },

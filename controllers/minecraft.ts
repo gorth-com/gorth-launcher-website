@@ -12,19 +12,19 @@ import {
   gameNamesSchema,
 } from "@/schemas/minecraft";
 import {
-  getMinecraftProfile as getMinecraftProfileServices,
-  issueGameSession as issueGameSessionServices,
-  getValidGameSession as getValidGameSessionServices,
-  refreshGameSession as refreshGameSessionServices,
-  invalidateGameSession as invalidateGameSessionServices,
-  joinMinecraft as joinMinecraftServices,
-  getSignedMinecraftProfile as getSignedMinecraftProfileServices,
-  hasJoinedMinecraft as hasJoinedMinecraftServices,
-  getMinecraftTexture as getMinecraftTextureServices,
-  lookupMinecraftProfiles as lookupMinecraftProfilesServices,
-} from "@/services/minecraft-store";
+  rawGetMinecraftProfile as getMinecraftProfileServices,
+  rawIssueGameSession as issueGameSessionServices,
+  rawGetValidGameSession as getValidGameSessionServices,
+  rawRefreshGameSession as refreshGameSessionServices,
+  rawInvalidateGameSession as invalidateGameSessionServices,
+  rawJoinMinecraft as joinMinecraftServices,
+  rawGetSignedMinecraftProfile as getSignedMinecraftProfileServices,
+  rawHasJoinedMinecraft as hasJoinedMinecraftServices,
+  rawGetMinecraftTexture as getMinecraftTextureServices,
+  rawLookupMinecraftProfiles as lookupMinecraftProfilesServices,
+} from "@/models/minecraft-session";
 
-export async function metadata() {
+export async function actMetadata() {
   const config = getAuthConfig();
   return Response.json(
     {
@@ -40,13 +40,13 @@ export async function metadata() {
     { status: 200 },
   );
 }
-export async function nativeProfile(event: ServerRequest) {
+export async function actNativeProfile(event: ServerRequest) {
   return Response.json(
     { profile: await getMinecraftProfileServices(event.context!.user!.id) },
     { status: 200 },
   );
 }
-export async function issueGameSession(event: ServerRequest) {
+export async function actIssueGameSession(event: ServerRequest) {
   const input = issueGameSessionSchema.parse(
     await readJson(event.request, 1024),
   );
@@ -59,7 +59,7 @@ export async function issueGameSession(event: ServerRequest) {
     { status: 200 },
   );
 }
-export async function refreshGameSession(event: ServerRequest) {
+export async function actRefreshGameSession(event: ServerRequest) {
   const input = gameTokenInputSchema.parse(await readJson(event.request, 2048));
   return Response.json(
     await refreshGameSessionServices(
@@ -70,22 +70,22 @@ export async function refreshGameSession(event: ServerRequest) {
     { status: 200 },
   );
 }
-export async function validateGameSession(event: ServerRequest) {
+export async function actValidateGameSession(event: ServerRequest) {
   const input = gameTokenInputSchema.parse(await readJson(event.request, 1024));
   await getValidGameSessionServices(input.accessToken, input.clientToken);
   return new Response(null, { status: 204 });
 }
-export async function invalidateGameSession(event: ServerRequest) {
+export async function actInvalidateGameSession(event: ServerRequest) {
   const input = gameTokenInputSchema.parse(await readJson(event.request, 1024));
   await invalidateGameSessionServices(input.accessToken);
   return new Response(null, { status: 204 });
 }
-export async function joinMinecraft(event: ServerRequest) {
+export async function actJoinMinecraft(event: ServerRequest) {
   const input = gameJoinSchema.parse(await readJson(event.request, 2048));
   await joinMinecraftServices(input);
   return new Response(null, { status: 204 });
 }
-export async function hasJoinedMinecraft(event: ServerRequest) {
+export async function actHasJoinedMinecraft(event: ServerRequest) {
   const input = gameHasJoinedSchema.parse(
     Object.fromEntries(new URL(event.request.url).searchParams),
   );
@@ -98,7 +98,7 @@ export async function hasJoinedMinecraft(event: ServerRequest) {
     ? Response.json(profile, { status: 200 })
     : new Response(null, { status: 204 });
 }
-export async function getMinecraftProfile(event: ServerRequest) {
+export async function actGetMinecraftProfile(event: ServerRequest) {
   const id = gameUuidSchema.parse(event.params?.id);
   const profile = await getSignedMinecraftProfileServices(
     id,
@@ -108,7 +108,7 @@ export async function getMinecraftProfile(event: ServerRequest) {
     ? Response.json(profile, { status: 200 })
     : new Response(null, { status: 204 });
 }
-export async function getMinecraftTexture(event: ServerRequest) {
+export async function actGetMinecraftTexture(event: ServerRequest) {
   const id = event.params?.checksum;
   if (!id || !/^[a-f0-9]{64}$/.test(id))
     throw new RequestError(404, "Texture not found.");
@@ -124,7 +124,7 @@ export async function getMinecraftTexture(event: ServerRequest) {
     },
   });
 }
-export async function lookupMinecraftProfiles(event: ServerRequest) {
+export async function actLookupMinecraftProfiles(event: ServerRequest) {
   const names = gameNamesSchema.parse(await readJson(event.request, 4096));
   return Response.json(await lookupMinecraftProfilesServices(names), {
     status: 200,

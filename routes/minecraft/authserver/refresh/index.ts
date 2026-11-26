@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { refreshGameSession } from "@/controllers/minecraft";
+import { actRefreshGameSession } from "@/controllers/minecraft";
 
 export const Route = createFileRoute("/minecraft/authserver/refresh/")({
   server: {
     handlers: ({ createHandlers }) =>
       createHandlers({
-        POST: refreshGameSession,
+        POST: actRefreshGameSession,
       }),
   },
 });

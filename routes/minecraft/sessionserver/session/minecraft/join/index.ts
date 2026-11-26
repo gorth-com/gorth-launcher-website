@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { joinMinecraft } from "@/controllers/minecraft";
+import { actJoinMinecraft } from "@/controllers/minecraft";
 
 export const Route = createFileRoute(
   "/minecraft/sessionserver/session/minecraft/join/",
@@ -7,7 +7,7 @@ export const Route = createFileRoute(
   server: {
     handlers: ({ createHandlers }) =>
       createHandlers({
-        POST: joinMinecraft,
+        POST: actJoinMinecraft,
       }),
   },
 });

@@ -4,7 +4,7 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@gorth-io/primitive/default/card";
+} from "@gorth-com/primitive/default/card";
 export default function ServerPage() {
   const root = new URL("/minecraft", window.location.origin).href;
   return (

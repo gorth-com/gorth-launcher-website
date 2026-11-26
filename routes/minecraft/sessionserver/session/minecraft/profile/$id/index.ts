@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getMinecraftProfile } from "@/controllers/minecraft";
+import { actGetMinecraftProfile } from "@/controllers/minecraft";
 
 export const Route = createFileRoute(
   "/minecraft/sessionserver/session/minecraft/profile/$id/",
@@ -7,8 +7,8 @@ export const Route = createFileRoute(
   server: {
     handlers: ({ createHandlers }) =>
       createHandlers({
-        GET: getMinecraftProfile,
-        HEAD: getMinecraftProfile,
+        GET: actGetMinecraftProfile,
+        HEAD: actGetMinecraftProfile,
       }),
   },
 });
