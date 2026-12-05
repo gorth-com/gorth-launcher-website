@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only";
-import type { ServerRequest } from "@/types/http";
-import { readJson, RequestError } from "@/lib/http/request";
+import type { Event } from "@/modules/utils/interface";
+import { readJson, RequestError } from "@gorth-com/principle/modules/http/hono";
 import { getAuthConfig } from "@/lib/auth/config";
 import { minecraftPublicKey } from "@/lib/minecraft/keys";
 import {
@@ -40,27 +40,27 @@ export async function actMetadata() {
     { status: 200 },
   );
 }
-export async function actNativeProfile(event: ServerRequest) {
+export async function actNativeProfile(context: Event) {
   return Response.json(
-    { profile: await getMinecraftProfileServices(event.context!.user!.id) },
+    { profile: await getMinecraftProfileServices(context.get("user").id) },
     { status: 200 },
   );
 }
-export async function actIssueGameSession(event: ServerRequest) {
+export async function actIssueGameSession(context: Event) {
   const input = issueGameSessionSchema.parse(
-    await readJson(event.request, 1024),
+    await readJson(context.req.raw, 1024),
   );
   return Response.json(
     await issueGameSessionServices(
-      event.context!.user!.id,
-      event.context!.minecraftNativeSessionId!,
+      context.get("user").id,
+      context.get("minecraftNativeSessionId"),
       input.clientToken,
     ),
     { status: 200 },
   );
 }
-export async function actRefreshGameSession(event: ServerRequest) {
-  const input = gameTokenInputSchema.parse(await readJson(event.request, 2048));
+export async function actRefreshGameSession(context: Event) {
+  const input = gameTokenInputSchema.parse(await readJson(context.req.raw, 2048));
   return Response.json(
     await refreshGameSessionServices(
       input.accessToken,
@@ -70,24 +70,24 @@ export async function actRefreshGameSession(event: ServerRequest) {
     { status: 200 },
   );
 }
-export async function actValidateGameSession(event: ServerRequest) {
-  const input = gameTokenInputSchema.parse(await readJson(event.request, 1024));
+export async function actValidateGameSession(context: Event) {
+  const input = gameTokenInputSchema.parse(await readJson(context.req.raw, 1024));
   await getValidGameSessionServices(input.accessToken, input.clientToken);
   return new Response(null, { status: 204 });
 }
-export async function actInvalidateGameSession(event: ServerRequest) {
-  const input = gameTokenInputSchema.parse(await readJson(event.request, 1024));
+export async function actInvalidateGameSession(context: Event) {
+  const input = gameTokenInputSchema.parse(await readJson(context.req.raw, 1024));
   await invalidateGameSessionServices(input.accessToken);
   return new Response(null, { status: 204 });
 }
-export async function actJoinMinecraft(event: ServerRequest) {
-  const input = gameJoinSchema.parse(await readJson(event.request, 2048));
+export async function actJoinMinecraft(context: Event) {
+  const input = gameJoinSchema.parse(await readJson(context.req.raw, 2048));
   await joinMinecraftServices(input);
   return new Response(null, { status: 204 });
 }
-export async function actHasJoinedMinecraft(event: ServerRequest) {
+export async function actHasJoinedMinecraft(context: Event) {
   const input = gameHasJoinedSchema.parse(
-    Object.fromEntries(new URL(event.request.url).searchParams),
+    Object.fromEntries(new URL(context.req.raw.url).searchParams),
   );
   const profile = await hasJoinedMinecraftServices(
     input.username,
@@ -98,18 +98,18 @@ export async function actHasJoinedMinecraft(event: ServerRequest) {
     ? Response.json(profile, { status: 200 })
     : new Response(null, { status: 204 });
 }
-export async function actGetMinecraftProfile(event: ServerRequest) {
-  const id = gameUuidSchema.parse(event.params?.id);
+export async function actGetMinecraftProfile(context: Event) {
+  const id = gameUuidSchema.parse(context.req.param("id"));
   const profile = await getSignedMinecraftProfileServices(
     id,
-    new URL(event.request.url).searchParams.get("unsigned") !== "false",
+    new URL(context.req.raw.url).searchParams.get("unsigned") !== "false",
   );
   return profile
     ? Response.json(profile, { status: 200 })
     : new Response(null, { status: 204 });
 }
-export async function actGetMinecraftTexture(event: ServerRequest) {
-  const id = event.params?.checksum;
+export async function actGetMinecraftTexture(context: Event) {
+  const id = context.req.param("checksum");
   if (!id || !/^[a-f0-9]{64}$/.test(id))
     throw new RequestError(404, "Texture not found.");
   const bytes = await getMinecraftTextureServices(id);
@@ -124,9 +124,29 @@ export async function actGetMinecraftTexture(event: ServerRequest) {
     },
   });
 }
-export async function actLookupMinecraftProfiles(event: ServerRequest) {
-  const names = gameNamesSchema.parse(await readJson(event.request, 4096));
+export async function actLookupMinecraftProfiles(context: Event) {
+  const names = gameNamesSchema.parse(await readJson(context.req.raw, 4096));
   return Response.json(await lookupMinecraftProfilesServices(names), {
     status: 200,
   });
+}
+
+export function actRejectLegacyAuthenticate(context: Event) {
+  return context.json(
+    {
+      error: "ForbiddenOperationException",
+      errorMessage: "Use Gorth SSO through the native Gorth Launcher.",
+    },
+    403,
+  );
+}
+
+export function actRejectLegacySignOut(context: Event) {
+  return context.json(
+    {
+      error: "ForbiddenOperationException",
+      errorMessage: "Use native Gorth sign out.",
+    },
+    403,
+  );
 }

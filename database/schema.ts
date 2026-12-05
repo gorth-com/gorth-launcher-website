@@ -1,5 +1,7 @@
+export { externalOriginTable } from "./external-origin";
 import { userTable, sessionTable } from "./auth";
 export {
+  userRole,
   userStatus,
   userTable,
   sessionTable,
@@ -173,3 +175,4 @@ export const skinTable = pgTable(
       .where(sql`${table.isActive} = true`),
   ],
 );
+export { platformServiceTable } from "./platform-service";

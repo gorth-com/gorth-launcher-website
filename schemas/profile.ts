@@ -11,6 +11,7 @@ export const profilePreferencesSchema = z.object({
   friendNotifications: z.boolean().default(true),
   publicSkin: z.boolean().default(false),
 });
+export const profilePreferencesFormSchema = profilePreferencesSchema.required();
 export const profileUpdateSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("name"), name: minecraftNameSchema }),
   z.object({

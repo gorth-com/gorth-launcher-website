@@ -1,30 +1,5 @@
-import {
-  Apple,
-  Monitor,
-  Terminal,
-  Users,
-  Server,
-  CircleHelp,
-  Settings,
-  AtSign,
-  CodeXml,
-  LinkIcon,
-  MessageCircle,
-  Play,
-  Home,
-  LayoutDashboard,
-  Download,
-  UserRound,
-  LogIn,
-  KeySquare,
-  Bolt,
-  Palette,
-  Gamepad2,
-  Box,
-  Layers,
-  Package,
-  Sparkles,
-} from "@gorth-com/primitive/cores/lucide";
+import { tertiary } from "@/utils/settings-navigation";
+import { Users, Server, CircleHelp, Settings, AtSign, CodeXml, LinkIcon, MessageCircle, Play, Home, LayoutDashboard, Download, UserRound, LogIn, KeySquare, Palette, Gamepad2, Box, Layers, Package, Sparkles } from "@gorth-com/primitive/cores/lucide";
 
 export const launcherFaqQuestions = [
   [
@@ -53,11 +28,6 @@ export const launcherFaqQuestions = [
   ],
 ];
 
-export const downloadPlatformIcons = {
-  macos: Apple,
-  windows: Monitor,
-  linux: Terminal,
-};
 
 export const ProductIcon = Box;
 export const dashboardNavigation = [
@@ -82,21 +52,12 @@ export const accountNavigation = [
   { title: "Overview", url: "/account" },
   { title: "Your skins", url: "/account/skin" },
 ];
-export const navDropdown = [
-  {
-    title: "Dashboard",
-    url: "/account",
-    icon: LayoutDashboard,
-    isActive: false,
-  },
-  { title: "Settings", url: "/settings", icon: Bolt, isActive: false },
-];
 export const navSignal = [
   { title: "Sign In", url: "/auth/sign-in", icon: LogIn },
   { title: "Sign Up", url: "/auth/sign-up", icon: KeySquare },
 ];
 export const headerNavigation = {
-  main: navDropdown,
+  main: tertiary,
   secondary: navSignal,
   navigation: [
     { title: "Home", url: "/", icon: Home },

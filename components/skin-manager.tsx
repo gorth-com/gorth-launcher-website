@@ -1,3 +1,4 @@
+import { SkinUploadForm } from "@/components/form/skin-upload";
 import { useEffect, useState } from "react";
 import { SkinViewer } from "@/components/skin-viewer";
 import { Palette } from "@gorth-com/primitive/cores/lucide";
@@ -10,24 +11,14 @@ import {
   EmptyMedia,
 } from "@gorth-com/primitive/default/empty";
 import { Link } from "@gorth-com/primitive/cores/tanstack/router";
-import { normalizeCallerError } from "@/utils/caller";
+import { normalizeFetcherError } from "@/utils/fetcher";
 import { Button } from "@gorth-com/primitive/custom/button";
-import { Input } from "@gorth-com/primitive/default/input";
-import { Label } from "@gorth-com/primitive/default/label";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  Select,
-  SelectGroup,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@gorth-com/primitive/custom/select";
 import { useSkins, useSkinMutation } from "@/queries/skin";
 export function SkinManager() {
   const query = useSkins();
@@ -53,7 +44,7 @@ export function SkinManager() {
       setMessage("Saved.");
       return true;
     } catch (error) {
-      setMessage(normalizeCallerError(error).message);
+      setMessage(normalizeFetcherError(error).message);
       return false;
     }
   }
@@ -82,73 +73,13 @@ export function SkinManager() {
           <CardTitle>Upload a skin</CardTitle>
         </CardHeader>
         <CardContent>
-          <form
-            className="grid gap-4 sm:grid-cols-2"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const form = event.currentTarget;
-              const data = new FormData(form);
-              data.set("model", model);
-              if (await run({ action: "upload", data })) {
-                form.reset();
-                setUploadPreview(null);
-              }
-            }}
-          >
-            <div className="space-y-2">
-              <Label htmlFor="skin-name">Name</Label>
-              <Input
-                id="skin-name"
-                name="name"
-                required
-                maxLength={80}
-                placeholder="My skin"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Model</Label>
-              <Select
-                value={model}
-                onValueChange={(value) => {
-                  if (value === "classic" || value === "slim") setModel(value);
-                }}
-              >
-                <SelectTrigger className="h-9 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="classic">Classic</SelectItem>
-                    <SelectItem value="slim">Slim</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="skin-file">PNG file</Label>
-              <Input
-                id="skin-file"
-                name="file"
-                type="file"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  setUploadPreview(file ? URL.createObjectURL(file) : null);
-                }}
-                accept="image/png"
-                required
-              />
-              <p className="text-xs text-muted-foreground">
-                64×64 pixels · Classic also supports 64×32 · Maximum 256 KB
-              </p>
-            </div>
-            <Button
-              className="self-end"
-              type="submit"
-              disabled={mutation.isPending}
-            >
-              Upload
-            </Button>
-          </form>
+          <SkinUploadForm
+            model={model}
+            pending={mutation.isPending}
+            onModelChange={setModel}
+            onFileChange={(file) => setUploadPreview(file ? URL.createObjectURL(file) : null)}
+            onSubmit={(data) => run({ action: "upload", data })}
+          />
           <p aria-live="polite" className="mt-3 text-sm">
             {message}
           </p>

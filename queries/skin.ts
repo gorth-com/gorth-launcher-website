@@ -1,9 +1,9 @@
 import { useQueryClient } from "@gorth-com/primitive/cores/tanstack/query";
-import { useCallerQuery, useCallerMutation } from "@/utils/caller";
+import { useFetcherQuery, useFetcherMutation } from "@/utils/fetcher";
 import type { SkinSummary } from "@/schemas/skin";
 const key = ["account", "skin"] as const;
 export function useSkins() {
-  return useCallerQuery<{ items: SkinSummary[] }>({
+  return useFetcherQuery<{ items: SkinSummary[] }>({
     url: "/skin",
     queryKey: key,
     queryOptions: { retry: false },
@@ -11,7 +11,7 @@ export function useSkins() {
 }
 export function useSkinMutation() {
   const queries = useQueryClient();
-  return useCallerMutation<
+  return useFetcherMutation<
     unknown,
     | { action: "upload"; data: FormData }
     | { action: "activate" | "delete"; id: string }
@@ -23,7 +23,7 @@ export function useSkinMutation() {
         ? { url: "/skin", method: "POST", body: input.data }
         : input.action === "activate"
           ? { url: "/skin/active", method: "POST", body: { id: input.id } }
-          : { url: "/skin", method: "DELETE", params: { id: input.id } }),
+          : { url: "/skin", method: "DELETE", query: { id: input.id } }),
     }),
     mutationOptions: {
       onSuccess: () => queries.invalidateQueries({ queryKey: key }),

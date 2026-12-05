@@ -35,7 +35,7 @@ vi.mock("@/models/minecraft-session", () => ({
 }));
 // readJson does not need to initialize Better Auth; the real native boundary has its own tests.
 vi.mock("@/models/user", () => ({ rawGetUser: vi.fn() }));
-import { RequestError } from "@/lib/http/request";
+import { RequestError } from "@gorth-com/principle/modules/http/hono";
 import { createTestApi as createMinecraftRoutes } from "./server-api";
 const router = createMinecraftRoutes();
 function post(path: string, body: unknown) {

@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   envDir: false,
-  cacheDir: ".vite/tests",
+  cacheDir: join(tmpdir(), "gorth-tests", "gorth-launcher-website", "vite"),
   define: {
     "import.meta.env.OAUTH_COOKIE_PREFIX": JSON.stringify("gorth"),
     "import.meta.env.VITE_PUBLIC_AUTH_URL": JSON.stringify(
@@ -18,7 +20,7 @@ export default defineConfig({
   test: {
     environment: "node",
     cache: false,
-    fsModuleCachePath: ".vite/tests/fs",
+    fsModuleCachePath: join(tmpdir(), "gorth-tests", "gorth-launcher-website", "fs"),
     include: ["tests/**/*.test.ts"],
     restoreMocks: true,
     fileParallelism: false,

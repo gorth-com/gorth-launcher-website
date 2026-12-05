@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only";
 import { electronScheme } from "@/lib/auth/contract";
-import { RequestError } from "@/lib/http/request";
+import { RequestError } from "@gorth-com/principle/modules/http/hono";
 import { authServer } from "@/lib/auth/server";
 import { rawGetUser } from "@/models/user";
 

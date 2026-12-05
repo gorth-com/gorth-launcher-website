@@ -1,17 +1,13 @@
 import "@tanstack/react-start/server-only";
-import { createMiddleware } from "@tanstack/react-start";
+import type { MiddlewareHandler } from "hono";
 import { rawGetNativeMinecraftIdentity } from "@/services/minecraft-native";
+import type { Binding } from "@/utils/interface";
 
-export function requireNativeMinecraft() {
-  return createMiddleware({ type: "request" }).server(
-    async ({ request, next }) => {
-      const identity = await rawGetNativeMinecraftIdentity(request);
-      return next({
-        context: {
-          user: identity.user,
-          minecraftNativeSessionId: identity.nativeSession.id,
-        },
-      });
-    },
-  );
+export function requireNativeMinecraft(): MiddlewareHandler<Binding> {
+  return async (context, next) => {
+    const { user, nativeSession } = await rawGetNativeMinecraftIdentity(context.req.raw);
+    context.set("user", user);
+    context.set("minecraftNativeSessionId", nativeSession.id);
+    await next();
+  };
 }

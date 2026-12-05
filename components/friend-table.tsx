@@ -1,13 +1,13 @@
+import { MinecraftNameForm } from "@/components/form/minecraft-name";
 import { useState, useMemo, useCallback } from "react";
 import { DataTable } from "@/components/custom/data-table";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { NavIdentity } from "@/components/dashboard/nav-user";
-import { Input } from "@gorth-com/primitive/default/input";
 import { Button } from "@gorth-com/primitive/custom/button";
 import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 import { toast } from "@gorth-com/primitive/custom/toast";
 import { useFriends, useFriendMutation } from "@/queries/profile";
-import { normalizeCallerError } from "@/utils/caller";
+import { normalizeFetcherError } from "@/utils/fetcher";
 import type { FriendRow } from "@/schemas/profile";
 
 export function FriendTable() {
@@ -24,7 +24,7 @@ export function FriendTable() {
       } catch (error) {
         toast.add({
           type: "error",
-          title: normalizeCallerError(error).message,
+          title: normalizeFetcherError(error).message,
         });
       }
     },
@@ -113,26 +113,11 @@ export function FriendTable() {
         },
       }}
       render={
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            const form = event.currentTarget;
-            await run({ name: String(new FormData(form).get("name") ?? "") });
-          }}
-        >
-          <Input
-            name="name"
-            aria-label="Minecraft name"
-            placeholder="Minecraft name"
-            pattern="[A-Za-z0-9_]{3,16}"
-            required
-            maxLength={16}
-          />
-          <Button disabled={mutation.isPending} type="submit">
-            Send request
-          </Button>
-        </form>
+        <MinecraftNameForm
+          pending={mutation.isPending}
+          submitLabel="Send request"
+          onSubmit={(name) => run({ name })}
+        />
       }
       loading={query.isPending}
       loadingMessage={<Spinner variant="infinite" className="mx-auto size-8" />}

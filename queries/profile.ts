@@ -1,12 +1,12 @@
 import { useQueryClient } from "@gorth-com/primitive/cores/tanstack/query";
-import { useCallerQuery, useCallerMutation } from "@/utils/caller";
+import { useFetcherQuery, useFetcherMutation } from "@/utils/fetcher";
 import type {
   UserProfileResponse,
   ProfileUpdate,
   FriendRow,
 } from "@/schemas/profile";
 export function useProfile() {
-  return useCallerQuery<UserProfileResponse>({
+  return useFetcherQuery<UserProfileResponse>({
     url: "/profile",
     queryKey: ["minecraft-profile"],
     queryOptions: { retry: false },
@@ -14,7 +14,7 @@ export function useProfile() {
 }
 export function useProfileMutation() {
   const queries = useQueryClient();
-  return useCallerMutation<UserProfileResponse, ProfileUpdate>({
+  return useFetcherMutation<UserProfileResponse, ProfileUpdate>({
     url: "/profile",
     method: "PATCH",
     mapVariables: (body, options) => ({ ...options, body }),
@@ -25,7 +25,7 @@ export function useProfileMutation() {
   });
 }
 export function useFriends() {
-  return useCallerQuery<{ items: FriendRow[] }>({
+  return useFetcherQuery<{ items: FriendRow[] }>({
     url: "/profile/friend",
     queryKey: ["minecraft-friend"],
     queryOptions: { retry: false },
@@ -33,7 +33,7 @@ export function useFriends() {
 }
 export function useFriendMutation() {
   const queries = useQueryClient();
-  return useCallerMutation<
+  return useFetcherMutation<
     unknown,
     { name: string } | { id: string; action: "accept" | "remove" }
   >({

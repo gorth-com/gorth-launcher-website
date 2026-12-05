@@ -11,9 +11,9 @@ import {
   skinTable,
 } from "@/database/schema";
 import { getAuthConfig } from "@/lib/auth/config";
-import { RequestError } from "@/lib/http/request";
+import { RequestError } from "@gorth-com/principle/modules/http/hono";
 import { hashGameToken, minecraftKey, signTexture } from "@/lib/minecraft/keys";
-import { rawIsSsoSessionRevoked } from "@/models/revocation";
+import { hasRevocationBySubjectOrSidUnexpired } from "@/models/revocation";
 import type { GameSessionResponse } from "@/schemas/minecraft";
 
 const tokenLifetime = 8 * 60 * 60_000;
@@ -33,9 +33,7 @@ export async function rawIssueGameSession(
   minecraftKey();
   const accessToken = randomBytes(32).toString("base64url");
   return getDatabase().transaction(async (database) => {
-    await database.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${userId}))`,
-    );
+    await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${userId}))` }).from(sql`(values (1)) as lock_scope(value)`);
     const [parent] = await database
       .select()
       .from(sessionTable)
@@ -139,7 +137,7 @@ export async function rawGetValidGameSession(
     row.profileRevision !== row.revision ||
     (clientToken !== undefined && clientToken !== row.clientToken) ||
     !row.sid ||
-    (await rawIsSsoSessionRevoked(row.externalUserId, row.sid))
+    (await hasRevocationBySubjectOrSidUnexpired(row.externalUserId, row.sid))
   )
     throw new RequestError(403, "Invalid token.");
   return row;
@@ -158,9 +156,7 @@ export async function rawRefreshGameSession(
   minecraftKey();
   const replacement = randomBytes(32).toString("base64url");
   const result = await getDatabase().transaction(async (database) => {
-    await database.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${row.userId}))`,
-    );
+    await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${row.userId}))` }).from(sql`(values (1)) as lock_scope(value)`);
     const [consumed] = await database
       .delete(gameSession)
       .where(
@@ -204,9 +200,7 @@ export async function rawJoinMinecraft(input: {
   if (input.selectedProfile.toLowerCase() !== row.profileId.replaceAll("-", ""))
     throw new RequestError(403, "Invalid token.");
   await getDatabase().transaction(async (database) => {
-    await database.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${row.userId}))`,
-    );
+    await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${row.userId}))` }).from(sql`(values (1)) as lock_scope(value)`);
     // Recheck the live token after acquiring the lock (rename/logout may race).
     const [live] = await database
       .select({ id: gameSession.tokenHash })
@@ -364,7 +358,7 @@ export async function rawHasJoinedMinecraft(
     !live ||
     !live.sid ||
     live.revision !== live.current ||
-    (await rawIsSsoSessionRevoked(live.subject, live.sid))
+    (await hasRevocationBySubjectOrSidUnexpired(live.subject, live.sid))
   )
     return null;
   const [consumed] = await getDatabase()

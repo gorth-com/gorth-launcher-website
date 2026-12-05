@@ -14,6 +14,8 @@ import {
 } from "drizzle-orm/pg-core";
 
 // Better Auth owns app-local sessions; Gorth SSO remains the identity provider.
+export const userRole = pgEnum("user_role_enum", ["user", "admin", "vice", "master"]);
+
 export const userStatus = pgEnum("user_status", [
   "active",
   "inactive",
@@ -30,7 +32,7 @@ export const userTable = pgTable(
     ssoStatus: text("sso_status").notNull().default("active"),
     name: text("name").notNull().default(""),
     username: varchar("username", { length: 64 }),
-    role: varchar("role", { length: 32 }).notNull().default("user"),
+    role: userRole("role").notNull().default("user"),
     status: userStatus("status").notNull().default("active"),
     email: varchar("email", { length: 255 }).notNull().unique(),
     image: text("image"),

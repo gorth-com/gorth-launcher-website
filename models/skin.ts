@@ -3,7 +3,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import { getDatabase } from "@/database";
 import { skinTable } from "@/database/schema";
 import { skinSelection } from "@/schemas/skin";
-import { RequestError } from "@/lib/http/request";
+import { RequestError } from "@gorth-com/principle/modules/http/hono";
 export async function rawListSkins(userId: string) {
   return getDatabase()
     .select(skinSelection)
@@ -22,9 +22,7 @@ export async function rawSaveSkin(
   },
 ) {
   return getDatabase().transaction(async (database) => {
-    await database.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${userId}))`,
-    );
+    await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${userId}))` }).from(sql`(values (1)) as lock_scope(value)`);
     const [total] = await database
       .select({ value: count() })
       .from(skinTable)
@@ -52,9 +50,7 @@ export async function rawGetSkin(userId: string, id: string) {
 }
 export async function rawActivateSkin(userId: string, id: string) {
   await getDatabase().transaction(async (database) => {
-    await database.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${userId}))`,
-    );
+    await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${userId}))` }).from(sql`(values (1)) as lock_scope(value)`);
     const [skin] = await database
       .select({ id: skinTable.id })
       .from(skinTable)
@@ -73,9 +69,7 @@ export async function rawActivateSkin(userId: string, id: string) {
 }
 export async function rawDeleteSkin(userId: string, id: string) {
   await getDatabase().transaction(async (database) => {
-    await database.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${userId}))`,
-    );
+    await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${userId}))` }).from(sql`(values (1)) as lock_scope(value)`);
     const [deleted] = await database
       .delete(skinTable)
       .where(and(eq(skinTable.id, id), eq(skinTable.userId, userId)))

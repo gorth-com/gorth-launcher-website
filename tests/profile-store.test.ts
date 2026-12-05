@@ -12,13 +12,16 @@ const fixture = vi.hoisted(() => ({
   insert: vi.fn(),
   execute: vi.fn(),
 }));
-vi.mock("@/database", () => ({
-  getDatabase: () => ({
+vi.mock("@/database", () => {
+  const database = {
     ...fixture,
+    select: (fields?: Record<string, unknown>) =>
+      fields?.lock ? query([]) : fixture.select(fields),
     transaction: async (operation: (db: unknown) => Promise<unknown>) =>
-      operation(fixture),
-  }),
-}));
+      operation(database),
+  };
+  return { getDatabase: () => database };
+});
 import { rawUpdateProfile, rawChangeFriend } from "@/models/minecraft-profile";
 function query(rows: unknown[]) {
   return Object.assign(Promise.resolve(rows), {

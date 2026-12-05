@@ -1,7 +1,7 @@
 import "@tanstack/react-start/server-only";
-import type { ServerRequest } from "@/types/http";
+import type { Event } from "@/modules/utils/interface";
 import { z } from "@gorth-com/structure/cores/zod";
-import { readBody, readJson, RequestError } from "@/lib/http/request";
+import { readBody, readJson, RequestError } from "@gorth-com/principle/modules/http/hono";
 import { skinIdSchema, skinInputSchema } from "@/schemas/skin";
 import { normalizeSkin } from "@/lib/skin/png";
 import {
@@ -12,21 +12,21 @@ import {
   rawGetSkin as getSkinServices,
 } from "@/models/skin";
 
-export async function actListSkins(event: ServerRequest) {
-  const items = await listSkinsServices(event.context!.user!.id);
+export async function actListSkins(context: Event) {
+  const items = await listSkinsServices(context.get("user").id);
   return Response.json(
     { items },
     { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }
-export async function actSaveSkin(event: ServerRequest) {
-  const contentType = event.request.headers.get("content-type") ?? "";
+export async function actSaveSkin(context: Event) {
+  const contentType = context.req.raw.headers.get("content-type") ?? "";
   if (
     !contentType.startsWith("multipart/form-data;") ||
     contentType.length > 200
   )
     throw new RequestError(415, "Use a PNG upload form.");
-  const bytes = await readBody(event.request, 300 * 1024);
+  const bytes = await readBody(context.req.raw, 300 * 1024);
   let form: FormData;
   try {
     form = await new Response(new Uint8Array(bytes), {
@@ -43,7 +43,7 @@ export async function actSaveSkin(event: ServerRequest) {
   if (!(file instanceof File) || file.type !== "image/png" || !file.size)
     throw new RequestError(400, "Choose a PNG skin.");
   const png = normalizeSkin(Buffer.from(await file.arrayBuffer()), input.model);
-  const skin = await saveSkinServices(event.context!.user!.id, {
+  const skin = await saveSkinServices(context.get("user").id, {
     ...input,
     ...png,
   });
@@ -52,16 +52,16 @@ export async function actSaveSkin(event: ServerRequest) {
     { status: 201, headers: { "Cache-Control": "no-store" } },
   );
 }
-export async function actDeleteSkin(event: ServerRequest) {
+export async function actDeleteSkin(context: Event) {
   const id = skinIdSchema.parse(
-    new URL(event.request.url).searchParams.get("id"),
+    new URL(context.req.raw.url).searchParams.get("id"),
   );
-  await deleteSkinServices(event.context!.user!.id, id);
+  await deleteSkinServices(context.get("user").id, id);
   return new Response(null, { status: 204 });
 }
-export async function actGetActiveSkin(event: ServerRequest) {
+export async function actGetActiveSkin(context: Event) {
   const skin =
-    (await listSkinsServices(event.context!.user!.id)).find(
+    (await listSkinsServices(context.get("user").id)).find(
       (item) => item.isActive,
     ) ?? null;
   return Response.json(
@@ -69,20 +69,20 @@ export async function actGetActiveSkin(event: ServerRequest) {
     { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }
-export async function actActivateSkin(event: ServerRequest) {
+export async function actActivateSkin(context: Event) {
   const { id } = z
     .object({ id: skinIdSchema })
-    .parse(await readJson(event.request, 1024));
-  await activateSkinServices(event.context!.user!.id, id);
+    .parse(await readJson(context.req.raw, 1024));
+  await activateSkinServices(context.get("user").id, id);
   return new Response(null, { status: 204 });
 }
-export async function actGetSkin(event: ServerRequest) {
+export async function actGetSkin(context: Event) {
   const id = skinIdSchema.parse(
-    new URL(event.request.url).searchParams.get("id"),
+    new URL(context.req.raw.url).searchParams.get("id"),
   );
-  const skin = await getSkinServices(event.context!.user!.id, id);
+  const skin = await getSkinServices(context.get("user").id, id);
   const disposition =
-    new URL(event.request.url).searchParams.get("preview") === "1"
+    new URL(context.req.raw.url).searchParams.get("preview") === "1"
       ? "inline"
       : "attachment";
   return new Response(new Uint8Array(Buffer.from(skin.pngBase64, "base64")), {

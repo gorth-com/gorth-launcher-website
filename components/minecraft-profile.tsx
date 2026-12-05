@@ -1,3 +1,4 @@
+import { MinecraftNameForm } from "@/components/form/minecraft-name";
 import { NavProfile } from "@/components/dashboard/nav-user";
 import { Link } from "@gorth-com/primitive/cores/tanstack/router";
 import {
@@ -7,16 +8,13 @@ import {
   CardTitle,
   CardDescription,
 } from "@gorth-com/primitive/default/card";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Input } from "@gorth-com/primitive/default/input";
-import { Label } from "@gorth-com/primitive/default/label";
 import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 import { toast } from "@gorth-com/primitive/custom/toast";
 import { useAuthAccount } from "@/queries/auth";
 import { useProfile, useProfileMutation, useFriends } from "@/queries/profile";
 import { useSkins } from "@/queries/skin";
 import { SkinViewer } from "@/components/skin-viewer";
-import { normalizeCallerError } from "@/utils/caller";
+import { normalizeFetcherError } from "@/utils/fetcher";
 
 export function MinecraftProfile() {
   const account = useAuthAccount();
@@ -64,46 +62,21 @@ export function MinecraftProfile() {
               Profile unavailable. Verify the dashboard database migration.
             </p>
           ) : (
-            <form
+            <MinecraftNameForm
               key={query.data?.profile?.name ?? "new"}
-              className="mt-4 space-y-3"
-              onSubmit={async (event) => {
-                event.preventDefault();
+              initialName={query.data?.profile?.name}
+              pending={mutation.isPending}
+              submitLabel="Save name"
+              description="3–16 letters, numbers or underscores. Changing it invalidates existing game sessions; the launcher refreshes before play."
+              onSubmit={async (name) => {
                 try {
-                  await mutation.mutateAsync({
-                    action: "name",
-                    name: String(
-                      new FormData(event.currentTarget).get("name") ?? "",
-                    ),
-                  });
+                  await mutation.mutateAsync({ action: "name", name });
                   toast.add({ type: "success", title: "Minecraft name saved" });
                 } catch (error) {
-                  toast.add({
-                    type: "error",
-                    title: normalizeCallerError(error).message,
-                  });
+                  toast.add({ type: "error", title: normalizeFetcherError(error).message });
                 }
               }}
-            >
-              <Label htmlFor="minecraft-name">Minecraft name</Label>
-              <Input
-                id="minecraft-name"
-                name="name"
-                defaultValue={query.data?.profile?.name ?? ""}
-                minLength={3}
-                maxLength={16}
-                pattern="[A-Za-z0-9_]{3,16}"
-                required
-                autoComplete="off"
-              />
-              <p className="text-xs text-muted-foreground">
-                3–16 letters, numbers or underscores. Changing it invalidates
-                existing game sessions; the launcher refreshes before play.
-              </p>
-              <Button type="submit" disabled={mutation.isPending}>
-                Save name
-              </Button>
-            </form>
+            />
           )}
           {query.data?.preferences.friendNotifications && incoming > 0 ? (
             <Link to="/account/friend" className="text-sm underline">

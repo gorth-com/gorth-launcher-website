@@ -11,7 +11,7 @@ import {
   profilePreferencesSchema,
   type ProfileUpdate,
 } from "@/schemas/profile";
-import { RequestError } from "@/lib/http/request";
+import { RequestError } from "@gorth-com/principle/modules/http/hono";
 import { minecraftSigningPrivateKeyBase64 } from "@/utils/environment";
 
 export async function rawGetProfile(userId: string) {
@@ -40,9 +40,7 @@ export async function rawGetProfile(userId: string) {
 }
 export async function rawUpdateProfile(userId: string, input: ProfileUpdate) {
   await getDatabase().transaction(async (database) => {
-    await database.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${userId}))`,
-    );
+    await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${userId}))` }).from(sql`(values (1)) as lock_scope(value)`);
     if (input.action === "preferences") {
       if (input.preferences.publicSkin) {
         const [profile] = await database
@@ -78,7 +76,7 @@ export async function rawUpdateProfile(userId: string, input: ProfileUpdate) {
       .select({ id: minecraftProfileTable.id })
       .from(minecraftProfileTable)
       .where(
-        sql`lower(${minecraftProfileTable.name}) = ${input.name.toLowerCase()}`,
+        eq(sql<string>`lower(${minecraftProfileTable.name})`, input.name.toLowerCase()),
       )
       .limit(1);
     if (used && used.id !== old?.id)
@@ -159,9 +157,7 @@ export async function rawRequestFriend(userId: string, name: string) {
   await getDatabase().transaction(async (database) => {
     // Stable lock ordering keeps reciprocal requests bounded without deadlocks.
     for (const id of [userId, target.id].sort())
-      await database.execute(
-        sql`select pg_advisory_xact_lock(hashtext(${id}))`,
-      );
+      await database.select({ lock: sql`pg_advisory_xact_lock(hashtext(${id}))` }).from(sql`(values (1)) as lock_scope(value)`);
     const [own] = await database
       .select({ id: minecraftProfileTable.id })
       .from(minecraftProfileTable)

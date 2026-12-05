@@ -6,7 +6,7 @@ import {
   sign,
 } from "node:crypto";
 import { minecraftSigningPrivateKeyBase64 } from "@/utils/environment";
-import { RequestError } from "@/lib/http/request";
+import { RequestError } from "@gorth-com/principle/modules/http/hono";
 
 export function minecraftKey() {
   if (!minecraftSigningPrivateKeyBase64)

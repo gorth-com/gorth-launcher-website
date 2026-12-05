@@ -11,17 +11,22 @@ const fixture = vi.hoisted(() => ({
   sign: vi.fn(),
   key: vi.fn(),
 }));
-vi.mock("@/database", () => ({
-  getDatabase: () => ({
+vi.mock("@/database", () => {
+  const database = {
     ...fixture,
+    select: (fields?: Record<string, unknown>) =>
+      fields?.lock ? query([]) : fixture.select(fields),
     transaction: async (operation: (db: unknown) => Promise<unknown>) =>
-      operation(fixture),
-  }),
-}));
+      operation(database),
+  };
+  return { getDatabase: () => database };
+});
 vi.mock("@/lib/auth/config", () => ({
   getAuthConfig: () => ({ origin: "https://launcher.test" }),
 }));
-vi.mock("@/models/revocation", () => ({ rawIsSsoSessionRevoked: fixture.revoked }));
+vi.mock("@/models/revocation", () => ({
+  hasRevocationBySubjectOrSidUnexpired: fixture.revoked,
+}));
 vi.mock("@/lib/minecraft/keys", async (original) => ({
   ...(await original<typeof import("@/lib/minecraft/keys")>()),
   minecraftKey: fixture.key,
